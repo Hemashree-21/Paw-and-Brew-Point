@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Sign In — Paw and Brew Point</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="nav"></div>
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="modal-logo">🐾</div>
+    <h2 class="modal-title">Welcome Back</h2>
+    <p class="modal-sub">Sign in to your Paw and Brew Point account</p>
+    <div class="gmail-note">📧 Gmail accounts only (@gmail.com)</div>
+    <div class="ai"><label>Email</label><input id="liEM" type="email" placeholder="you@gmail.com"></div>
+    <div class="ai"><label>Password</label><input id="liPW" type="password" placeholder="Your password"></div>
+    <button class="auth-btn" onclick="doLogin()">Sign In →</button>
+    <div class="auth-switch">Don't have an account? <a href="joinus.html">Join Us Free</a></div>
+    <div style="margin-top:1rem;text-align:center">
+      <a href="index.html" style="font-size:.84rem;color:var(--b5);text-decoration:none;font-weight:600">← Back to Home</a>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<script src="shared.js"></script>
+<script>
+document.getElementById('nav').innerHTML=buildNav('login.html');
+if(getUser())window.location.href='yourprofile.html';
+function setE(el,msg){el.classList.add('err');let s=el.parentNode.querySelector('.field-err');if(!s){s=document.createElement('span');s.className='field-err';el.parentNode.appendChild(s);}s.textContent=msg;}
+function clrE(el){el.classList.remove('err');const s=el.parentNode.querySelector('.field-err');if(s)s.remove();}
+async function doLogin(){
+  const em=document.getElementById('liEM'),pw=document.getElementById('liPW');
+  [em,pw].forEach(clrE);let ok=true;
+  if(!em.value.trim()||!em.value.includes('@gmail.com')){setE(em,'Valid Gmail address required');ok=false;}
+  if(!pw.value.trim()){setE(pw,'Password required');ok=false;}
+  if(!ok)return;
+  try{
+    const btn=document.querySelector('.auth-btn');
+    btn.disabled=true;btn.textContent='Signing in...';
+    const data=await pbFetch('auth.php',{
+      action:'login',
+      email:em.value.trim(),
+      password:pw.value
+    });
+    btn.disabled=false;btn.textContent='Sign In →';
+    if(!data.success){
+      if(data.message&&data.message.toLowerCase().includes('password')){setE(pw,data.message);}
+      else if(data.message&&data.message.toLowerCase().includes('email')){setE(em,data.message);}
+      else showToast('❌ '+data.message);
+      return;
+    }
+    // Save user with token from PHP
+    saveUser({
+      userName:data.user.first_name+' '+data.user.last_name,
+      email:data.user.email,
+      phone:data.user.phone||'',
+      dogName:data.user.dog_name||'Your Pup',
+      dogBreed:data.user.dog_breed||'Wonderful Dog',
+      totalPts:data.user.brew_points||0,
+      totalOrders:data.user.total_orders||0,
+      token:data.token,
+      userId:data.user.id,
+      loggedIn:true
+    });
+    showToast('✅ Welcome back, '+cap(data.user.first_name)+'!');
+    setTimeout(()=>window.location.href='yourprofile.html',800);
+  } catch(err){
+    showToast('❌ Server error. Please try again.');
+    console.error(err);
+    const btn=document.querySelector('.auth-btn');
+    btn.disabled=false;btn.textContent='Sign In →';
+  }
+}
+document.querySelectorAll('.ai input').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();}));
+</script>
+</body></html>

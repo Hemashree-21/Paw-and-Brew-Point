@@ -1,0 +1,159 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>My Wishlist — Paw and Brew Point</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.wl-hero{background:linear-gradient(135deg,#1a0800 0%,#3d1f00 55%,#2e1600 100%);padding:4.5rem 1.5rem 3.5rem;text-align:center;position:relative;overflow:hidden;}
+.wl-hero::after{content:'❤️';position:absolute;font-size:18rem;opacity:.04;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;}
+.wl-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);border-radius:30px;padding:.45rem 1.3rem;font-size:.78rem;font-weight:800;color:#fdf0dc;letter-spacing:.8px;text-transform:uppercase;margin-bottom:1rem;backdrop-filter:blur(8px);}
+.wl-hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.4rem,5vw,3.6rem);font-weight:900;color:#fdf6ee;margin:.4rem 0;}
+.wl-hero p{color:rgba(255,240,220,.75);font-size:1rem;font-weight:600;max-width:480px;margin:.8rem auto 0;}
+.wl-stats{background:#fff;border-bottom:2px solid var(--b2);}
+.wl-stats-inner{display:flex;justify-content:center;flex-wrap:wrap;max-width:700px;margin:0 auto;}
+.wl-stat{padding:1.5rem 2.5rem;text-align:center;border-right:1px solid var(--b2);}
+.wl-stat:last-child{border-right:none;}
+.wl-stat-num{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:var(--b8);}
+.wl-stat-lbl{font-size:.7rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:.2rem;}
+.wl-con{max-width:1100px;margin:0 auto;padding:2.5rem 1.5rem 5rem;}
+.wl-filter{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:2rem;}
+.wl-filter-tabs{display:flex;gap:.5rem;flex-wrap:wrap;}
+.wf-btn{padding:.55rem 1.3rem;border-radius:30px;border:2.5px solid var(--b3);background:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:.84rem;font-weight:800;color:var(--muted);cursor:pointer;transition:all .2s;}
+.wf-btn:hover{border-color:var(--b5);color:var(--b7);}
+.wf-btn.on{background:var(--b7);color:#fff;border-color:var(--b7);}
+.wl-actions{display:flex;gap:.6rem;}
+.wl-action-btn{padding:.55rem 1.2rem;border-radius:10px;border:2px solid var(--b3);background:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;color:var(--b6);transition:all .2s;}
+.wl-action-btn:hover{background:var(--b2);border-color:var(--b5);}
+.wl-action-btn.danger:hover{background:#fff0f0;border-color:#e74c3c;color:#e74c3c;}
+.wl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.5rem;}
+.wl-card{background:#fff;border-radius:20px;overflow:hidden;border:2px solid var(--b3);box-shadow:0 4px 16px rgba(46,22,0,.06);transition:all .3s cubic-bezier(.25,.46,.45,.94);position:relative;}
+.wl-card:hover{transform:translateY(-5px);box-shadow:0 16px 40px rgba(46,22,0,.14);border-color:var(--b5);}
+.wl-card-img{height:170px;overflow:hidden;background:var(--b2);position:relative;}
+.wl-card-img img{width:100%;height:100%;object-fit:cover;transition:transform .4s ease;}
+.wl-card:hover .wl-card-img img{transform:scale(1.06);}
+.wl-cat-badge{position:absolute;top:.65rem;left:.65rem;background:rgba(255,255,255,.92);border-radius:20px;padding:.22rem .7rem;font-size:.68rem;font-weight:800;color:var(--b7);backdrop-filter:blur(4px);}
+.wl-remove-btn{position:absolute;top:.65rem;right:.65rem;background:rgba(255,255,255,.92);border:none;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.85rem;transition:all .2s;backdrop-filter:blur(4px);}
+.wl-remove-btn:hover{background:#fff0f0;transform:scale(1.1);}
+.wl-card-body{padding:1.1rem 1.2rem 1.3rem;}
+.wl-card-name{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--b8);line-height:1.25;}
+.wl-card-price{font-size:.95rem;font-weight:800;color:var(--b6);margin:.3rem 0 .9rem;}
+.wl-card-btns{display:flex;gap:.5rem;}
+.wl-add-btn{flex:1;padding:.65rem;background:linear-gradient(135deg,#4e2e10,#2e1600);color:#fff;border:none;border-radius:11px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.wl-add-btn:hover{transform:scale(1.02);box-shadow:0 4px 16px rgba(46,22,0,.25);}
+.wl-view-btn{padding:.65rem .9rem;background:var(--b2);color:var(--b7);border:none;border-radius:11px;font-size:.85rem;font-weight:700;cursor:pointer;text-decoration:none;display:flex;align-items:center;transition:background .2s;}
+.wl-view-btn:hover{background:var(--b3);}
+.wl-empty{text-align:center;padding:5rem 2rem;color:var(--muted);}
+.wl-empty-icon{font-size:5rem;margin-bottom:1rem;display:block;}
+.menu-banner{background:linear-gradient(135deg,#4e2e10,#2e1600);border-radius:18px;padding:1.8rem 2rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;margin-bottom:2.5rem;}
+.mb-btn{background:#fff;color:var(--b8);padding:.75rem 1.8rem;border-radius:12px;font-weight:800;font-size:.95rem;text-decoration:none;white-space:nowrap;}
+</style>
+</head><body>
+<div id="nav"></div>
+<div style="padding-top:65px">
+<div class="wl-hero">
+  <div class="wl-badge">💖 Your Saved Items</div>
+  <h1>My Wishlist</h1>
+  <p>Save your favourite menu items and order them with one tap next time you visit.</p>
+</div>
+<div class="wl-stats">
+  <div class="wl-stats-inner">
+    <div class="wl-stat"><div class="wl-stat-num" id="statTotal">0</div><div class="wl-stat-lbl">Saved Items</div></div>
+    <div class="wl-stat"><div class="wl-stat-num" id="statCafe">0</div><div class="wl-stat-lbl">Café Items</div></div>
+    <div class="wl-stat"><div class="wl-stat-num" id="statDog">0</div><div class="wl-stat-lbl">Dog Treats</div></div>
+  </div>
+</div>
+<div class="wl-con" id="wlMain"></div>
+</div>
+<div id="footer"></div>
+<div id="cartBarWrap"></div>
+<div id="checkoutWrap"></div>
+<div id="customWrap"></div>
+<div id="toast" class="toast"></div>
+<script src="shared.js"></script>
+<script>
+document.getElementById('nav').innerHTML = buildNav('wishlist.html');
+document.getElementById('footer').innerHTML = buildFooter();
+document.getElementById('cartBarWrap').innerHTML = buildCartBar();
+document.getElementById('checkoutWrap').innerHTML = buildCheckout();
+document.getElementById('customWrap').innerHTML = buildCustomizeOverlay();
+updateCartBar();
+
+let currentFilter = 'all';
+
+function getWKey() { const u=getUser(); return u?'pbWish_'+u.email:null; }
+function getWish() { const k=getWKey(); if(!k)return[]; try{return JSON.parse(localStorage.getItem(k)||'[]');}catch(e){return[];} }
+function saveWish(w) { const k=getWKey(); if(!k)return; localStorage.setItem(k,JSON.stringify(w)); }
+function removeFromWish(key) { saveWish(getWish().filter(i=>i.key!==key)); renderPage(); showToast('💔 Removed from wishlist'); }
+function clearAll() { if(!confirm('Clear your entire wishlist?'))return; saveWish([]); renderPage(); showToast('🗑️ Wishlist cleared'); }
+function addAllToCart() {
+  const w=getWish(); if(!w.length)return;
+  w.forEach(item=>addToCart(item.name,item.price));
+  showToast('🛒 All '+w.length+' items added to cart!');
+}
+
+function renderPage() {
+  const con=document.getElementById('wlMain'), user=getUser();
+  if(!user){
+    con.innerHTML=`<div style="text-align:center;padding:5rem 2rem">
+      <div style="display:inline-block;background:#fff;border-radius:22px;padding:3rem 2.5rem;max-width:440px;border:2px solid var(--b3)">
+        <div style="font-size:4rem;margin-bottom:1rem">🔒</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:var(--b8);margin-bottom:.6rem">Sign In to View Wishlist</div>
+        <p style="color:var(--muted);font-size:.95rem;line-height:1.7;margin-bottom:1.5rem">Your wishlist is saved to your account. Sign in to save and view your favourite items.</p>
+        <a href="login.html" style="display:block;background:linear-gradient(135deg,#4e2e10,#2e1600);color:#fff;padding:1rem;border-radius:14px;font-weight:800;font-size:1rem;text-decoration:none;text-align:center">Sign In / Register</a>
+      </div></div>`;
+    ['statTotal','statCafe','statDog'].forEach(id=>document.getElementById(id).textContent='–');
+    return;
+  }
+  const all=getWish(), cafe=all.filter(i=>i.cat==='human'), dog=all.filter(i=>i.cat==='dog');
+  document.getElementById('statTotal').textContent=all.length;
+  document.getElementById('statCafe').textContent=cafe.length;
+  document.getElementById('statDog').textContent=dog.length;
+  const toShow=currentFilter==='human'?cafe:currentFilter==='dog'?dog:all;
+  let html=`<div class="menu-banner">
+    <div>
+      <div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:#fff">🍽️ Add More Items</div>
+      <div style="font-size:.85rem;color:rgba(255,240,220,.8);margin-top:.2rem">Visit the menu — tap ❤️ on any item to save it here instantly</div>
+    </div>
+    <a href="menu.html" class="mb-btn">Browse Menu →</a>
+  </div>
+  <div class="wl-filter">
+    <div class="wl-filter-tabs">
+      <button class="wf-btn ${currentFilter==='all'?'on':''}" onclick="setFilter('all')">🍽️ All (${all.length})</button>
+      <button class="wf-btn ${currentFilter==='human'?'on':''}" onclick="setFilter('human')">☕ Café (${cafe.length})</button>
+      <button class="wf-btn ${currentFilter==='dog'?'on':''}" onclick="setFilter('dog')">🐾 Dog Treats (${dog.length})</button>
+    </div>
+    ${all.length?`<div class="wl-actions">
+      <button class="wl-action-btn" onclick="addAllToCart()">🛒 Add All to Cart</button>
+      <button class="wl-action-btn danger" onclick="clearAll()">🗑️ Clear All</button>
+    </div>`:''}
+  </div>`;
+  if(!toShow.length){
+    html+=`<div class="wl-empty">
+      <span class="wl-empty-icon">${currentFilter==='dog'?'🐾':'☕'}</span>
+      <div style="font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:var(--b7);margin-bottom:.6rem">${all.length?'No items in this category':'Your wishlist is empty'}</div>
+      <p style="color:var(--muted);font-size:.95rem;line-height:1.7;max-width:400px;margin:0 auto 1.6rem">${all.length?'Switch to another filter above.':'Head to the menu and tap the ❤️ heart on any item to save it here.'}</p>
+      <a href="menu.html" style="display:inline-block;background:linear-gradient(135deg,#4e2e10,#2e1600);color:#fff;padding:.9rem 2.2rem;border-radius:14px;font-weight:800;font-size:1rem;text-decoration:none">Browse Menu →</a>
+    </div>`;
+  } else {
+    html+=`<div class="wl-grid">${toShow.map(c=>`<div class="wl-card">
+      <div class="wl-card-img">
+        <img src="${c.img||''}" alt="${c.name}" loading="lazy" onerror="this.parentElement.style.background='var(--b3)'">
+        <span class="wl-cat-badge">${c.cat==='dog'?'🐾 Dog Treat':'☕ Café Item'}</span>
+        <button class="wl-remove-btn" onclick="removeFromWish('${c.key}')" title="Remove">🗑️</button>
+      </div>
+      <div class="wl-card-body">
+        <div class="wl-card-name">${c.name}</div>
+        <div class="wl-card-price">₹${c.price}</div>
+        <div class="wl-card-btns">
+          <button class="wl-add-btn" onclick="addToCart('${c.name}',${c.price});showToast('🛒 Added!')">🛒 Add to Cart</button>
+          <a href="menu.html" class="wl-view-btn" title="View on menu">👁️</a>
+        </div>
+      </div>
+    </div>`).join('')}</div>`;
+  }
+  con.innerHTML=html;
+}
+function setFilter(f){ currentFilter=f; renderPage(); }
+renderPage();
+</script>
+</body></html>

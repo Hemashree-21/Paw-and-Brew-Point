@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Paw and Brew Point</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* ── SPLASH SCREEN ─────────────────────────────── */
+#splash {
+  position: fixed;
+  inset: 0;
+  background: #2e1600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 99999;
+  transition: transform 0.75s cubic-bezier(.76,0,.24,1), opacity 0.5s ease;
+}
+#splash.hide {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+.sp-ripple {
+  position: absolute;
+  width: 130px; height: 130px;
+  border-radius: 50%;
+  border: 2px solid rgba(196,160,122,0.25);
+  animation: spRipple 2.2s ease-out infinite;
+}
+.sp-ripple:nth-child(2){ animation-delay: 0.5s; }
+.sp-ripple:nth-child(3){ animation-delay: 1s; }
+@keyframes spRipple {
+  0%  { transform: scale(1); opacity: 0.7; }
+  100%{ transform: scale(4.5); opacity: 0; }
+}
+.sp-logo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  animation: spPop 0.65s cubic-bezier(.34,1.56,.64,1) 0.2s both;
+}
+@keyframes spPop {
+  from { transform: scale(0.2); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+.sp-svg {
+  width: 100px; height: 100px;
+  filter: drop-shadow(0 6px 28px rgba(196,160,122,0.45));
+  animation: spPulse 1.6s ease-in-out 0.9s infinite alternate;
+}
+@keyframes spPulse {
+  from { transform: scale(1); }
+  to   { transform: scale(1.07); }
+}
+.sp-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 900;
+  color: #fdf6ee;
+  text-align: center;
+  animation: spUp 0.55s ease 0.75s both;
+}
+.sp-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 3.5px;
+  text-transform: uppercase;
+  color: #c4a07a;
+  text-align: center;
+  animation: spUp 0.55s ease 0.95s both;
+}
+@keyframes spUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.sp-welcome {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #fdf6ee;
+  text-align: center;
+  margin-top: 0.3rem;
+  animation: spUp 0.6s ease 1.3s both;
+  text-shadow: 0 2px 12px rgba(196,160,122,0.4);
+}
+.sp-dots {
+  display: flex;
+  gap: 7px;
+  margin-top: 2.2rem;
+  animation: spUp 0.5s ease 1.2s both;
+}
+.sp-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #c4a07a;
+  animation: spDot 0.7s ease-in-out infinite alternate;
+}
+.sp-dot:nth-child(2){ animation-delay: 0.15s; }
+.sp-dot:nth-child(3){ animation-delay: 0.3s; }
+@keyframes spDot {
+  from { transform: translateY(0); opacity: 0.35; }
+  to   { transform: translateY(-7px); opacity: 1; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ SPLASH SCREEN ══ -->
+<div id="splash">
+  <div class="sp-ripple"></div>
+  <div class="sp-ripple"></div>
+  <div class="sp-ripple"></div>
+  <div class="sp-logo">
+    <svg class="sp-svg" viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="26" cy="26" r="25" fill="#2e1600"/>
+      <circle cx="26" cy="26" r="22" fill="#4e2e10"/>
+      <ellipse cx="14.5" cy="19" rx="3.6" ry="4.8" fill="#fdf0dc" transform="rotate(-22,14.5,19)"/>
+      <ellipse cx="21" cy="14.5" rx="3.4" ry="4.5" fill="#fdf0dc" transform="rotate(-7,21,14.5)"/>
+      <ellipse cx="31" cy="14.5" rx="3.4" ry="4.5" fill="#fdf0dc" transform="rotate(7,31,14.5)"/>
+      <ellipse cx="37.5" cy="19" rx="3.6" ry="4.8" fill="#fdf0dc" transform="rotate(22,37.5,19)"/>
+      <ellipse cx="26" cy="32" rx="9.5" ry="8.5" fill="#fdf0dc"/>
+      <rect x="21.5" y="28.5" width="9" height="7" rx="1.8" fill="#2e1600" opacity=".75"/>
+    </svg>
+    <div class="sp-name">Paw &amp; Brew Point</div>
+    <div class="sp-tag">Café &nbsp;·&nbsp; Rescue &nbsp;·&nbsp; Sanctuary</div>
+    <div class="sp-welcome">🐾 Welcome to Paw &amp; Brew Point!</div>
+    <div class="sp-dots">
+      <div class="sp-dot"></div>
+      <div class="sp-dot"></div>
+      <div class="sp-dot"></div>
+    </div>
+  </div>
+</div>
+<!-- ══ END SPLASH ══ -->
+
+<div id="navPlaceholder"></div>
+
+<section class="hero">
+  <div class="fp" style="top:8%;left:5%">🐾</div>
+  <div class="fp" style="top:20%;left:88%;animation-delay:1.3s">🐾</div>
+  <div class="fp" style="top:65%;left:10%;animation-delay:2.2s">☕</div>
+  <div class="fp" style="top:80%;left:80%;animation-delay:.7s">🐾</div>
+  <div class="hero-in">
+    <div>
+      <div class="hero-badge au">🐾 Dog-Friendly Café &amp; Rescue Sanctuary</div>
+      <h1 class="hero-title au2">Every Cup <em>Saves</em> a Life</h1>
+      <p class="hero-cause au2">Paw and Brew Point — Where Compassion Meets Coffee</p>
+      <p class="hero-sub au3">A warm, welcoming space for you and your furry friends — where your visit supports rescue dogs in need.</p>
+      <div class="hero-btns au3">
+        <a class="btn-p" href="menu.html">Explore Menu</a>
+        <a class="btn-sec" href="donate.html">Donate Now 🐾</a>
+        <a href="help.html" class="btn-sec">❓ Help & Support</a>
+      </div>
+      <div class="hero-stats au3">
+        <div><div class="hs-num">120+</div><div class="hs-lbl">Dogs Rescued</div></div>
+        <div><div class="hs-num">4.9★</div><div class="hs-lbl">Rating</div></div>
+        <div><div class="hs-num">100%</div><div class="hs-lbl">Pet Safe</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="hcard">
+        <div class="hc-head">
+          <div class="hc-icon">☕</div>
+          <div><div class="hc-t">Paw and Brew Point</div><div class="hc-s">Dog-Friendly · Rescue Café</div><div class="hc-r">⭐ 4.9 · Koramangala, Bengaluru</div></div>
+        </div>
+        <div class="hc-items">
+          <div class="hci"><div class="hci-l"><div class="hci-img"><img src="images/signature-espresso.jpeg" alt="Espresso"></div><div><div class="hci-name">Signature Espresso</div><div class="hci-desc">Rich crema, dark chocolate notes</div></div></div><div class="hci-r"><div class="hci-price">₹180</div><button class="hci-add" onclick="addToCart('Signature Espresso',180)">Add</button></div></div>
+          <div class="hci"><div class="hci-l"><div class="hci-img"><img src="images/pup-cup.jpeg" alt="Pup Cup"></div><div><div class="hci-name">Free Pup Cup</div><div class="hci-desc">Complimentary for every dog</div></div></div><div class="hci-r"><div class="hci-price">FREE</div><button class="hci-free" onclick="claimPupCup()">Claim</button></div></div>
+          <div class="hci"><div class="hci-l"><div class="hci-img"><img src="images/matcha-haze.jpeg" alt="Matcha"></div><div><div class="hci-name">Matcha Haze</div><div class="hci-desc">Ceremonial grade, almond milk</div></div></div><div class="hci-r"><div class="hci-price">₹250</div><button class="hci-add" onclick="addToCart('Matcha Haze',250)">Add</button></div></div>
+        </div>
+        <a class="hc-more" href="menu.html">View Full Menu →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-alt">
+  <div class="con">
+    <div class="cause-grid">
+      <div class="cause-img reveal">🐶☕</div>
+      <div class="reveal">
+        <span class="sec-lbl">A Café with a Cause</span>
+        <h2 class="sec-title">Every Cup Helps a Dog</h2>
+        <p class="sec-desc">Every cup of coffee you enjoy helps feed, shelter, and care for a rescue dog. We are more than a café — we are a community built on compassion.</p>
+        <div class="cause-feats">
+          <div class="cf"><strong>🆓 Free Pup Cups</strong><span>For every dog visitor</span></div>
+          <div class="cf"><strong>🏠 Safe Surrender</strong><span>No questions asked</span></div>
+          <div class="cf"><strong>❤️ Free Adoption</strong><span>Zero cost adoption</span></div>
+          <div class="cf"><strong>🍽️ Custom Meals</strong><span>For your furry friend</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="con">
+    <div class="who-grid">
+      <div class="reveal">
+        <span class="sec-lbl">Who We Are</span>
+        <h2 class="sec-title">Paw and Brew Point</h2>
+        <p class="sec-desc" style="max-width:100%;margin-bottom:1rem">A dog-friendly café and rescue sanctuary where compassion meets coffee.</p>
+        <ul class="who-list">
+          <li>🐾 Support rescue and adoption of abandoned dogs</li>
+          <li>🏡 Provide safe surrender for pet owners in need</li>
+          <li>☕ Create a happy space where dogs and people connect</li>
+          <li>💰 Channel donation support directly to rescue care</li>
+          <li>🐶 Dog-only entry for safety and comfort of all guests</li>
+        </ul>
+        <div class="who-quote">🌟 "To build a community where every cup of coffee helps save a life."</div>
+      </div>
+      <div class="reveal">
+        <div class="who-cards">
+          <div class="wc"><div class="wc-em">🆓</div><div class="wc-t">Free Pup Cups</div><div class="wc-s">Every dog visit</div></div>
+          <div class="wc"><div class="wc-em">🍽️</div><div class="wc-t">Custom Meals</div><div class="wc-s">Tailored for your pet</div></div>
+          <div class="wc"><div class="wc-em">❤️</div><div class="wc-t">Free Adoption</div><div class="wc-s">No cost, all love</div></div>
+          <div class="wc"><div class="wc-em">🏠</div><div class="wc-t">Safe Surrender</div><div class="wc-s">We never say no</div></div>
+          <div class="wc"><div class="wc-em">💝</div><div class="wc-t">Donation Drive</div><div class="wc-s">Every visit counts</div></div>
+          <div class="wc"><div class="wc-em">⭐</div><div class="wc-t">Brew Points</div><div class="wc-s">1 pt per ₹1 spent</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="adopt-banner reveal">
+      <div class="adopt-em">🐶</div>
+      <div>
+        <div class="adopt-title">Adopt a Dog — Completely Free</div>
+        <p class="adopt-sub">All our dogs are rescued from the streets and rehabilitated with love. Adoption is 100% free — no fees, no hidden charges.</p>
+        <span class="adopt-badge">🏠 Offline Adoption · Zero Cost · All Rescued Dogs</span>
+      </div>
+    </div>
+    <div class="food-notice reveal">
+      <div class="fn-icon">🚫</div>
+      <div>
+        <div class="fn-title">Outside Food Not Allowed for Dogs</div>
+        <p class="fn-text">Our rescued dogs follow a carefully planned diet prescribed by our in-house vet. Outside food can cause allergic reactions or interfere with ongoing medical treatments. 🐾</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-alt">
+  <div class="con">
+    <div class="sec-hdr reveal">
+      <span class="sec-lbl">Sip, Play &amp; Wag</span>
+      <h2 class="sec-title">Board Games at Paw &amp; Brew 🎲</h2>
+      <p class="sec-desc">Play while your furry friend relaxes beside you. ₹60/hr per game — complimentary with orders above ₹500!</p>
+    </div>
+    <div style="text-align:center;margin-top:1rem">
+      <a class="btn-p" href="boardgames.html">View All Games &amp; Book →</a>
+    </div>
+  </div>
+</section>
+
+<div id="footerPlaceholder"></div>
+<div id="cartBarWrap"></div>
+<div id="checkoutWrap"></div>
+<div id="customWrap"></div>
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════════════════════════════════
+     GUIDED TOUR — STYLES
+══════════════════════════════════════════════ -->
+<style>
+/* ── dim layer ── */
+/* ── spotlight only — no separate dim layer (spotlight box-shadow handles dimming) ── */
+
+/* ── spotlight ── */
+#pb-spot{
+  position:fixed;z-index:88100;pointer-events:none;
+  border-radius:14px;
+  box-shadow:none;
+  transition:top .5s cubic-bezier(.4,0,.2,1),left .5s cubic-bezier(.4,0,.2,1),width .5s cubic-bezier(.4,0,.2,1),height .5s cubic-bezier(.4,0,.2,1);
+}
+#pb-spot.on{box-shadow:0 0 0 5px #c4a07a, 0 0 0 9999px rgba(0,0,0,.75);}
+
+/* ── tour card ── */
+#pb-card{
+  position:fixed;z-index:88200;
+  width:clamp(300px,360px,94vw);
+  background:linear-gradient(160deg,#1e0c00,#2e1600);
+  border:2px solid #c4a07a;border-radius:20px;
+  overflow:hidden;pointer-events:all;
+  box-shadow:0 20px 60px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06);
+  transition:top .5s cubic-bezier(.4,0,.2,1),left .5s cubic-bezier(.4,0,.2,1),opacity .25s,transform .25s;
+}
+#pb-card.hide{opacity:0;transform:scale(.93) translateY(10px);pointer-events:none;}
+
+/* header strip */
+.pbc-head{
+  background:linear-gradient(90deg,#4e2e10,#6a3e18);
+  padding:.65rem 1rem;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid rgba(196,160,122,.2);
+}
+.pbc-dots{display:flex;gap:5px;}
+.pbc-dot{width:7px;height:7px;border-radius:50%;background:rgba(196,160,122,.22);transition:all .3s;}
+.pbc-dot.done{background:#c4a07a;}
+.pbc-dot.now{background:#fdf6ee;transform:scale(1.4);box-shadow:0 0 6px rgba(253,246,238,.5);}
+.pbc-x{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(196,160,122,.25);color:#c4a07a;cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center;transition:background .2s;}
+.pbc-x:hover{background:rgba(196,160,122,.2);}
+
+/* body */
+.pbc-body{padding:1.1rem 1.2rem 1rem;}
+.pbc-top{display:flex;align-items:center;gap:.7rem;margin-bottom:.75rem;}
+.pbc-em{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#4e2e10,#7a5230);border:1px solid rgba(196,160,122,.3);display:flex;align-items:center;justify-content:center;font-size:1.45rem;flex-shrink:0;box-shadow:0 4px 14px rgba(0,0,0,.3);}
+.pbc-lbl{font-size:.65rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#c4a07a;margin-bottom:.18rem;}
+.pbc-title{font-family:'Playfair Display',serif;font-size:1.08rem;font-weight:700;color:#fdf6ee;line-height:1.3;}
+.pbc-desc{font-size:.86rem;line-height:1.65;color:rgba(253,246,238,.78);font-weight:500;margin-bottom:.9rem;}
+
+/* voice wave */
+.pbc-wave{display:flex;align-items:center;gap:3px;padding:.3rem .65rem;background:rgba(196,160,122,.08);border:1px solid rgba(196,160,122,.15);border-radius:8px;width:fit-content;margin-bottom:.9rem;}
+.pbc-wave i{display:inline-block;width:3px;border-radius:3px;background:#c4a07a;animation:pbWave .9s ease-in-out infinite alternate;}
+.pbc-wave i:nth-child(1){height:5px;animation-delay:0s;}
+.pbc-wave i:nth-child(2){height:13px;animation-delay:.1s;}
+.pbc-wave i:nth-child(3){height:9px;animation-delay:.2s;}
+.pbc-wave i:nth-child(4){height:15px;animation-delay:.05s;}
+.pbc-wave i:nth-child(5){height:7px;animation-delay:.15s;}
+.pbc-wave i:nth-child(6){height:11px;animation-delay:.25s;}
+.pbc-wave i:nth-child(7){height:5px;animation-delay:.08s;}
+.pbc-wave-lbl{font-size:.68rem;font-weight:700;color:#c4a07a;margin-left:.4rem;opacity:.8;}
+.pbc-wave.muted i{animation-play-state:paused;opacity:.28;}
+@keyframes pbWave{from{transform:scaleY(.35);opacity:.45;}to{transform:scaleY(1);opacity:1;}}
+
+/* buttons */
+.pbc-btns{display:flex;gap:.6rem;align-items:center;}
+.pbc-mute{width:34px;height:34px;border-radius:10px;background:rgba(196,160,122,.1);border:1.5px solid rgba(196,160,122,.25);color:#c4a07a;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.88rem;flex-shrink:0;transition:background .2s;}
+.pbc-mute:hover{background:rgba(196,160,122,.2);}
+.pbc-skip{flex:0 0 auto;background:transparent;border:1.5px solid rgba(196,160,122,.3);color:rgba(196,160,122,.7);border-radius:10px;padding:.48rem .9rem;font-size:.78rem;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s;}
+.pbc-skip:hover{border-color:#c4a07a;color:#c4a07a;}
+.pbc-next{flex:1;background:linear-gradient(135deg,#c4a07a,#a07040);border:none;color:#1a0a00;border-radius:10px;padding:.52rem 1rem;font-size:.86rem;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:.4rem;transition:all .2s;box-shadow:0 4px 14px rgba(196,160,122,.22);}
+.pbc-next:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(196,160,122,.32);}
+
+/* ── launch button ── */
+#pb-launch{
+  position:fixed;bottom:24px;right:20px;z-index:87999;
+  background:linear-gradient(135deg,#4e2e10,#2e1600);
+  border:2px solid #c4a07a;color:#fdf6ee;border-radius:50px;
+  padding:.65rem 1.2rem;font-size:.86rem;font-weight:800;
+  cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;
+  display:flex;align-items:center;gap:.5rem;
+  box-shadow:0 8px 28px rgba(0,0,0,.45);
+  transition:transform .25s,box-shadow .25s,opacity .3s;
+  animation:pbPulse 2.5s ease-in-out infinite;
+}
+#pb-launch:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(196,160,122,.3);animation:none;}
+#pb-launch.gone{opacity:0;pointer-events:none;}
+@keyframes pbPulse{
+  0%,100%{box-shadow:0 8px 28px rgba(0,0,0,.45);}
+  50%{box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 0 6px rgba(196,160,122,.15),0 0 22px rgba(196,160,122,.18);}
+}
+
+/* ── finish modal ── */
+#pb-finish{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;}
+#pb-finish.on{display:flex;}
+.pbf-card{background:linear-gradient(160deg,#1e0c00,#2e1600);border:2px solid #c4a07a;border-radius:22px;padding:2.2rem 1.8rem;text-align:center;max-width:370px;width:92vw;animation:pbfPop .5s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes pbfPop{from{transform:scale(.7);opacity:0;}to{transform:scale(1);opacity:1;}}
+.pbf-em{font-size:3.5rem;margin-bottom:.8rem;display:block;}
+.pbf-title{font-family:'Playfair Display',serif;font-size:1.75rem;color:#fdf6ee;font-weight:700;margin-bottom:.5rem;}
+.pbf-sub{font-size:.88rem;color:rgba(253,246,238,.72);line-height:1.7;margin-bottom:1.4rem;font-weight:500;}
+.pbf-btn{background:linear-gradient(135deg,#c4a07a,#a07040);border:none;color:#1a0a00;border-radius:12px;padding:.72rem 2rem;font-size:.92rem;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;width:100%;}
+</style>
+
+<!-- ══ TOUR DOM ══ -->
+<!-- spotlight element only -->
+<div id="pb-spot"></div>
+
+<div id="pb-card" class="hide">
+  <div class="pbc-head">
+    <div class="pbc-dots" id="pb-dots"></div>
+    <button class="pbc-x" id="pb-close">✕</button>
+  </div>
+  <div class="pbc-body">
+    <div class="pbc-top">
+      <div class="pbc-em" id="pb-icon">🐾</div>
+      <div>
+        <div class="pbc-lbl" id="pb-lbl">Step 1 of 12</div>
+        <div class="pbc-title" id="pb-title">Welcome!</div>
+      </div>
+    </div>
+    <p class="pbc-desc" id="pb-desc">Let us show you around.</p>
+    <div class="pbc-wave" id="pb-wave">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <span class="pbc-wave-lbl">Speaking…</span>
+    </div>
+    <div class="pbc-btns">
+      <button class="pbc-mute" id="pb-mute" title="Mute / Unmute">🔊</button>
+      <button class="pbc-skip" id="pb-skip">Skip Tour</button>
+      <button class="pbc-next" id="pb-next"><span id="pb-nlbl">Next</span> →</button>
+    </div>
+  </div>
+</div>
+
+<div id="pb-finish">
+  <div class="pbf-card">
+    <span class="pbf-em">🎉</span>
+    <div class="pbf-title">You're All Set!</div>
+    <p class="pbf-sub">You now know everything about Paw &amp; Brew Point — India's most heartwarming dog-friendly café. Every cup you enjoy helps save a rescued dog. Welcome to the family! 🐾</p>
+    <button class="pbf-btn" id="pb-finish-btn">Start Exploring 🐾</button>
+  </div>
+</div>
+
+<button id="pb-launch">🎯 Guided Tour</button>
+
+<script src="shared.js"></script>
+<script>
+// ── SPLASH ──────────────────────────────────────────────
+(function(){
+  var s=document.getElementById('splash');
+  if(!s)return;
+  if(sessionStorage.getItem('pawbrewSplashSeen')){s.remove();return;}
+  sessionStorage.setItem('pawbrewSplashSeen','1');
+  setTimeout(function(){s.classList.add('hide');setTimeout(function(){s.remove();},750);},2000);
+})();
+
+// ── PAGE INIT ────────────────────────────────────────────
+document.getElementById('navPlaceholder').innerHTML=buildNav('index.html');
+document.getElementById('footerPlaceholder').innerHTML=buildFooter();
+document.getElementById('cartBarWrap').innerHTML=buildCartBar();
+document.getElementById('checkoutWrap').innerHTML=buildCheckout();
+document.getElementById('customWrap').innerHTML=buildCustomizeOverlay();
+updateCartBar();
+</script>
+
+<!-- ══ TOUR SCRIPT ══ -->
+<script>
+(function(){
+
+/* ────────────────────────────────────────────────
+   TOUR STEPS
+   selector  – CSS selector of element to highlight
+               use '' for center-screen card
+   pos       – where to place card: 'bottom'|'top'|'left'|'right'|'center'
+──────────────────────────────────────────────── */
+var STEPS=[
+  {
+    icon:'🐾', title:'Welcome to Paw & Brew Point!',
+    desc:'This quick tour will guide you through every feature of our café — from our menu and rescue mission to loyalty rewards and board games. Use the Next button or arrow keys to navigate!',
+    voice:'Welcome to Paw and Brew Point — your dog-friendly café and rescue sanctuary in Bengaluru. This tour will guide you through every feature. Let us begin!',
+    sel:'.hero-badge', pos:'bottom'
+  },
+  {
+    icon:'☕', title:'Explore Our Full Menu',
+    desc:'Click "Menu" in the navigation bar to browse specialty coffees, non-coffee drinks, food bowls, and a dedicated dog treats section — all vet-approved and crafted with love.',
+    voice:'Click Menu in the navigation to browse specialty coffees, healthy food bowls, and our vet-approved dog treats section.',
+    sel:'a[href="menu.html"].nl', pos:'bottom'
+  },
+  {
+    icon:'🎲', title:'Board Games Lounge',
+    desc:'Click "Games" to visit our Board Games Lounge! Play Chess, Uno, Jenga, Scrabble, Cluedo and 7 more games while your dog relaxes beside you. Just ₹60/hr — free with orders above ₹500!',
+    voice:'Click Games to visit our Board Games Lounge. Play twelve games while your dog relaxes beside you. Just sixty rupees per hour, and completely free with orders above five hundred rupees.',
+    sel:'a[href="boardgames.html"].nl', pos:'bottom'
+  },
+  {
+    icon:'📅', title:'Reserve Your Table',
+    desc:'Use the "Reservation" tab to pre-book your favourite spot. Walk-ins are welcome, but reserving guarantees your seat — especially on busy weekends when our patio fills up fast!',
+    voice:'Use the Reservation tab to pre-book your favourite spot. Walk-ins are welcome, but reserving guarantees your seat on busy weekends.',
+    sel:'a[href="reservation.html"].nl', pos:'bottom'
+  },
+  {
+    icon:'🐾', title:'Meet Our Rescue Dogs',
+    desc:'Visit the "Dogs" page to meet every rescue dog at our sanctuary! See their stories, sponsor a dog\'s care, track the sponsorship goal, and help get them adopted. Adopted dogs are celebrated in our "Happy Tails" hall of fame!',
+    voice:'Visit the Dogs page to meet every rescue dog at our sanctuary. Sponsor their care, track the sponsorship goal, and help them find a forever home. Adopted dogs are celebrated in our Happy Tails section.',
+    sel:'a[href="dogs.html"].nl', pos:'bottom'
+  },
+  {
+    icon:'⭐', title:'Read & Write Reviews',
+    desc:'Check out our "Reviews" page to see what our guests are saying. Signed-in members can submit their own reviews and earn 50 bonus Brew Points for each one they write!',
+    voice:'Check the Reviews page to see guest feedback. Signed-in members earn fifty bonus Brew Points for writing a review.',
+    sel:'a[href="reviews.html"].nl', pos:'bottom'
+  },
+  {
+    icon:'🐾', title:'Donate to Save Lives',
+    desc:'Our "Donate" tab lets you contribute directly to rescue dog care — food, vaccinations, surgery and shelter. Starting at just ₹100 and 80G tax-eligible. Every rupee saves a life!',
+    voice:'The Donate tab lets you contribute directly to rescue dog care. Starting at just one hundred rupees and tax-eligible. Every rupee saves a life!',
+    sel:'a[href="donate.html"].nl', pos:'bottom'
+  },
+  {
+    icon:'🗓️', title:'Upcoming Events',
+    desc:'Check our "Events" page for café tournaments, dog adoption drives, latte art workshops, birthday bashes and fundraiser brunches! Each event shows capacity, date, price and prizes. Register with one tap!',
+    voice:'Check the Events page for upcoming tournaments, dog adoption drives, latte art workshops, and fundraiser brunches. Each event shows capacity and prizes. Register with one tap.',
+    sel:'a[href="events.html"].nl', pos:'bottom'
+  },
+  {
+    icon:'🌟', title:'Your Profile & Brew Points',
+    desc:'"My Profile" is your personal dashboard. Track your orders, check your Brew Points balance, and unlock loyalty tiers — Bronze, Silver, Gold, and Platinum Paw — each with exclusive perks!',
+    voice:'My Profile is your personal dashboard. Track orders, check your Brew Points, and unlock loyalty tiers from Bronze all the way to Platinum Paw with exclusive perks.',
+    sel:'a[href="yourprofile.html"].nl', pos:'bottom'
+  },
+  {
+    icon:'💖', title:'Your Wishlist',
+    desc:'Tap the ❤️ heart on any menu item to save it to your Wishlist! Your saved items are stored just for you — browse them any time, filter by café or dog treats, and add them all to your cart in one click.',
+    voice:'Tap the heart on any menu item to save it to your Wishlist. Your saved favourites are stored just for you — filter by café or dog treats, and add them all to cart in one click.',
+    sel:'a[href="wishlist.html"].nl', pos:'bottom'
+  },
+  {
+    icon:'🆓', title:'Join Us — It\'s Completely Free!',
+    desc:'New here? Click "Join Us" to create your free account in under a minute. You\'ll start earning 1 Brew Point for every ₹1 spent right from your very first order!',
+    voice:'New here? Click Join Us to create your free account in under a minute. You will start earning one Brew Point for every rupee spent from your very first order!',
+    sel:'a[href="joinus.html"]', pos:'bottom'
+  },
+  {
+    icon:'🔑', title:'Already Have an Account? Sign In!',
+    desc:'Returning members — click "Sign In" to access your profile, order history, Brew Points balance, coupons, and all your loyalty rewards. Welcome back to the pack!',
+    voice:'Returning members, click Sign In to access your profile, order history, Brew Points, and all your loyalty rewards. Welcome back to the pack!',
+    sel:'a[href="login.html"]', pos:'bottom'
+  },
+  {
+    icon:'❤️', title:'A Café with a Cause',
+    desc:'Every cup you buy feeds, shelters, and cares for a rescued dog. Since 2021 we\'ve rescued 120+ dogs. Adoption is 100% free — no fees, no hidden charges. Just pure love!',
+    voice:'Every cup you buy helps feed and shelter a rescued dog. Since 2021 we have rescued over one hundred and twenty dogs. Adoption is completely free — just pure love!',
+    sel:'.cause-grid', pos:'right'
+  },
+  {
+    icon:'🚫', title:'No Outside Food for Dogs',
+    desc:'Our rescue dogs follow a carefully planned vet-prescribed diet. Please do not bring outside food for dogs — it can trigger allergic reactions. Our dog menu has everything they need!',
+    voice:'Important: our rescued dogs follow a vet-prescribed diet. Please do not bring outside food for dogs. Our dog menu has everything they need safely.',
+    sel:'.food-notice', pos:'top'
+  },
+  {
+    icon:'🏠', title:'Visit Us in Bengaluru!',
+    desc:'We\'re at 12 Rescue Lane, Koramangala, Bengaluru. Open Mon–Fri 8am–9pm, weekends till 10pm. Bring your dog — water bowls are always ready and every area is pet-friendly!',
+    voice:'Visit us at 12 Rescue Lane, Koramangala, Bengaluru. Open weekdays eight a m to nine p m, weekends till ten p m. Bring your dog — every area is pet-friendly!',
+    sel:'.hero-stats', pos:'right'
+  }
+];
+
+var step=0, muted=false, active=false;
+var synth=window.speechSynthesis;
+var voice=null;
+
+// ── Load male English voice ──
+function loadVoice(){
+  var voices=synth.getVoices();
+  var pref=['Google UK English Male','Daniel','Microsoft David Desktop',
+            'Microsoft David - English (United States)','Alex','Google US English'];
+  for(var i=0;i<pref.length;i++){
+    var v=voices.find(function(x){return x.name===pref[i];});
+    if(v){voice=v;return;}
+  }
+  voice=voices.find(function(v){return v.lang.startsWith('en')&&/male|david|daniel|alex|james|mark/i.test(v.name);})
+    ||voices.find(function(v){return v.lang.startsWith('en');})
+    ||voices[0]||null;
+}
+if(synth.onvoiceschanged!==undefined)synth.onvoiceschanged=loadVoice;
+loadVoice();
+
+// ── Speak ──
+function speak(txt){
+  synth.cancel();
+  if(muted){waveOff();return;}
+  var u=new SpeechSynthesisUtterance(txt);
+  if(voice)u.voice=voice;
+  u.rate=0.92;u.pitch=0.85;u.volume=1;
+  u.onstart=waveOn;u.onend=waveOff;u.onerror=waveOff;
+  synth.speak(u);
+}
+function stopSpeak(){synth.cancel();waveOff();}
+function waveOn(){var w=document.getElementById('pb-wave');if(w)w.classList.remove('muted');}
+function waveOff(){var w=document.getElementById('pb-wave');if(w)w.classList.add('muted');}
+
+// ── Build dots ──
+function buildDots(){
+  var d=document.getElementById('pb-dots');
+  if(!d)return;
+  d.innerHTML=STEPS.map(function(_,i){return'<div class="pbc-dot" id="pd'+i+'"></div>';}).join('');
+}
+function updateDots(idx){
+  STEPS.forEach(function(_,i){
+    var d=document.getElementById('pd'+i);
+    if(!d)return;
+    d.className='pbc-dot'+(i<idx?' done':i===idx?' now':'');
+  });
+}
+
+// ── Wait for scroll to fully settle using rAF, then place ──
+function waitAndPlace(sel, pos, tries){
+  tries = tries||0;
+  var el = sel ? document.querySelector(sel) : null;
+  if(!el){ placeCard(null, pos); return; }
+  var r1 = el.getBoundingClientRect();
+  requestAnimationFrame(function(){
+    var r2 = el.getBoundingClientRect();
+    if(Math.abs(r2.top-r1.top)+Math.abs(r2.left-r1.left) > 0.5 && tries < 40){
+      waitAndPlace(sel, pos, tries+1);
+    } else {
+      placeCard(el, pos);
+    }
+  });
+}
+
+// ── Place spotlight + card, never overlapping the target ──
+function placeCard(el, pos){
+  var spot = document.getElementById('pb-spot');
+  var card = document.getElementById('pb-card');
+  var W = window.innerWidth, H = window.innerHeight;
+  var CW = Math.min(360, W*0.92);
+  var CH = 310;  // card height estimate
+  var GAP = 18;  // gap between target edge and card
+  var PAD = 8;   // spotlight padding
+
+  if(!el){
+    spot.classList.remove('on'); spot.style.cssText='';
+    card.style.cssText='';
+    card.style.top='50%'; card.style.left='50%';
+    card.style.transform='translate(-50%,-50%)';
+    card.style.width=CW+'px';
+    card.classList.remove('hide');
+    return;
+  }
+
+  var r = el.getBoundingClientRect();
+
+  // Spotlight ring around target
+  spot.style.top    = (r.top  - PAD)+'px';
+  spot.style.left   = (r.left - PAD)+'px';
+  spot.style.width  = (r.width  + PAD*2)+'px';
+  spot.style.height = (r.height + PAD*2)+'px';
+  spot.classList.add('on');
+
+  var ct, cl;
+  var spaceAbove  = r.top - GAP;
+  var spaceBelow  = H - r.bottom - GAP;
+  var spaceRight  = W - r.right - GAP;
+  var spaceLeft   = r.left - GAP;
+
+  if(pos === 'bottom'){
+    // Prefer below; fall back above
+    ct = spaceBelow >= CH ? r.bottom+GAP : r.top-CH-GAP;
+    cl = r.left + r.width/2 - CW/2;
+
+  } else if(pos === 'top'){
+    // Prefer above; fall back below
+    ct = spaceAbove >= CH ? r.top-CH-GAP : r.bottom+GAP;
+    cl = r.left + r.width/2 - CW/2;
+
+  } else if(pos === 'right'){
+    if(spaceRight >= CW){
+      // card goes to the RIGHT of element
+      cl = r.right + GAP;
+      ct = r.top + r.height/2 - CH/2;
+    } else if(spaceLeft >= CW){
+      // not enough room right → go LEFT
+      cl = r.left - CW - GAP;
+      ct = r.top + r.height/2 - CH/2;
+    } else {
+      // neither side has room → go BELOW
+      ct = r.bottom + GAP;
+      cl = r.left + r.width/2 - CW/2;
+    }
+
+  } else { // left
+    if(spaceLeft >= CW){
+      cl = r.left - CW - GAP;
+      ct = r.top + r.height/2 - CH/2;
+    } else if(spaceRight >= CW){
+      cl = r.right + GAP;
+      ct = r.top + r.height/2 - CH/2;
+    } else {
+      ct = r.bottom + GAP;
+      cl = r.left + r.width/2 - CW/2;
+    }
+  }
+
+  // Clamp fully within viewport
+  ct = Math.max(72, Math.min(ct, H - CH - 8));
+  cl = Math.max(8,  Math.min(cl, W - CW  - 8));
+
+  card.style.top       = ct+'px';
+  card.style.left      = cl+'px';
+  card.style.right     = 'auto';
+  card.style.transform = 'none';
+  card.style.width     = CW+'px';
+  card.classList.remove('hide');
+}
+
+// ── Show a step ──
+function showStep(idx){
+  if(idx >= STEPS.length){ endTour(false); return; }
+  step = idx;
+  var s = STEPS[idx];
+  var card = document.getElementById('pb-card');
+  var spot = document.getElementById('pb-spot');
+
+  // Hide card + clear spotlight
+  card.classList.add('hide');
+  spot.classList.remove('on');
+  spot.style.cssText = '';
+
+  setTimeout(function(){
+    // Update text
+    document.getElementById('pb-icon').textContent  = s.icon;
+    document.getElementById('pb-lbl').textContent   = 'Step '+(idx+1)+' of '+STEPS.length;
+    document.getElementById('pb-title').textContent = s.title;
+    document.getElementById('pb-desc').textContent  = s.desc;
+    document.getElementById('pb-nlbl').textContent  = (idx===STEPS.length-1) ? 'Finish' : 'Next';
+    updateDots(idx);
+
+    // Scroll target into view
+    if(s.sel){
+      var el = document.querySelector(s.sel);
+      if(el) el.scrollIntoView({behavior:'smooth', block:'center'});
+    }
+
+    // After scroll fully settles, measure & place
+    setTimeout(function(){
+      waitAndPlace(s.sel, s.pos, 0);
+      speak(s.voice);
+    }, 520);
+  }, 170);
+}
+
+// ── Start tour ──
+function startTour(){
+  if(active) return;
+  active = true;
+  loadVoice();
+  step = 0;
+  buildDots();
+  document.getElementById('pb-launch').classList.add('gone');
+  window.scrollTo({top:0, behavior:'smooth'});
+  setTimeout(function(){ showStep(0); }, 350);
+}
+
+// ── End tour ──
+function endTour(skipped){
+  active = false;
+  stopSpeak();
+  var card = document.getElementById('pb-card');
+  var spot = document.getElementById('pb-spot');
+  card.classList.add('hide');
+  spot.classList.remove('on');
+  spot.style.cssText = '';
+  document.getElementById('pb-launch').classList.remove('gone');
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(!skipped){
+    setTimeout(function(){ document.getElementById('pb-finish').classList.add('on'); }, 350);
+  }
+}
+
+// ── Wire buttons ──
+document.getElementById('pb-close').onclick     = function(){ endTour(true); };
+document.getElementById('pb-skip').onclick      = function(){ endTour(true); };
+document.getElementById('pb-next').onclick      = function(){ stopSpeak(); showStep(step+1); };
+document.getElementById('pb-launch').onclick    = function(){ startTour(); };
+document.getElementById('pb-finish-btn').onclick= function(){ document.getElementById('pb-finish').classList.remove('on'); };
+
+document.getElementById('pb-mute').onclick = function(){
+  muted = !muted;
+  this.textContent = muted ? '🔇' : '🔊';
+  if(muted){ stopSpeak(); }
+  else if(active){ speak(STEPS[step].voice); }
+};
+
+// Keyboard nav
+document.addEventListener('keydown', function(e){
+  if(!active) return;
+  if(e.key==='ArrowRight'||e.key==='Enter'){ stopSpeak(); showStep(step+1); }
+  if(e.key==='Escape'){ endTour(true); }
+});
+
+// Auto-start once per session
+if(!sessionStorage.getItem('pbTourDone')){
+  sessionStorage.setItem('pbTourDone','1');
+  setTimeout(function(){ if(!active) startTour(); }, 3200);
+}
+
+})();
+</script>
+</body>
+</html>

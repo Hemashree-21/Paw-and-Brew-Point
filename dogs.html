@@ -1,0 +1,677 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Rescue Dogs — Paw and Brew Point</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.dogs-hero{background:linear-gradient(135deg,#1a0800 0%,#3d1f00 50%,#2e1600 100%);padding:5rem 1.5rem 4rem;text-align:center;position:relative;overflow:hidden;}
+.dogs-hero::after{content:'🐾';position:absolute;font-size:18rem;opacity:.04;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;}
+.dh-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);border-radius:30px;padding:.45rem 1.3rem;font-size:.78rem;font-weight:800;color:#fdf0dc;letter-spacing:.8px;text-transform:uppercase;margin-bottom:1.2rem;backdrop-filter:blur(8px);}
+.dogs-hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.4rem,5vw,3.8rem);font-weight:900;color:#fdf6ee;line-height:1.1;margin:.4rem 0;}
+.dogs-hero p{color:rgba(255,240,220,.75);font-size:1rem;font-weight:600;max-width:520px;margin:.9rem auto 0;line-height:1.7;}
+.stats-bar{background:#fff;border-bottom:2px solid var(--b2);padding:0;}
+.stats-inner{display:flex;justify-content:center;flex-wrap:wrap;max-width:860px;margin:0 auto;}
+.stat-item{padding:1.6rem 2.5rem;text-align:center;border-right:1px solid var(--b2);}
+.stat-item:last-child{border-right:none;}
+.stat-num{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:900;color:var(--b8);line-height:1;}
+.stat-lbl{font-size:.7rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:.3rem;}
+.dogs-con{max-width:1120px;margin:0 auto;padding:2.5rem 1.5rem 5rem;}
+
+/* ── SEARCH + FILTERS ── */
+.search-filter-bar{background:#fff;border:2px solid var(--b3);border-radius:18px;padding:1.2rem 1.4rem;margin-bottom:1.8rem;box-shadow:0 2px 12px rgba(46,22,0,.06);}
+.search-row{display:flex;gap:.8rem;align-items:center;margin-bottom:1rem;}
+.search-input-wrap{flex:1;position:relative;}
+.search-input-wrap input{width:100%;padding:.7rem 1rem .7rem 2.8rem;border:2px solid var(--b3);border-radius:12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.93rem;outline:none;background:var(--b1);transition:border .2s;}
+.search-input-wrap input:focus{border-color:var(--b6);}
+.search-icon{position:absolute;left:.9rem;top:50%;transform:translateY(-50%);font-size:1rem;pointer-events:none;}
+.search-clear{position:absolute;right:.8rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1rem;color:var(--muted);display:none;}
+.results-count{font-size:.8rem;font-weight:700;color:var(--muted);white-space:nowrap;}
+.filter-chips-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
+.filter-label{font-size:.72rem;font-weight:800;color:var(--b6);text-transform:uppercase;letter-spacing:.4px;margin-right:.2rem;}
+.fc{padding:.4rem 1rem;border-radius:20px;border:2px solid var(--b3);background:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:.8rem;font-weight:700;color:var(--muted);cursor:pointer;transition:all .2s;white-space:nowrap;}
+.fc:hover{border-color:var(--b5);color:var(--b7);}
+.fc.on{background:var(--b7);color:#fff;border-color:var(--b7);}
+.fc.on-green{background:#1b5e20;color:#fff;border-color:#1b5e20;}
+.filter-divider{width:1px;height:24px;background:var(--b3);margin:0 .2rem;}
+
+.dogs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1.8rem;}
+.dog-card{background:#fff;border-radius:22px;overflow:hidden;border:2px solid var(--b3);box-shadow:0 4px 20px rgba(46,22,0,.06);transition:all .3s cubic-bezier(.25,.46,.45,.94);cursor:pointer;display:flex;flex-direction:column;}
+.dog-card:hover{transform:translateY(-6px);box-shadow:0 20px 50px rgba(46,22,0,.16);border-color:var(--b5);}
+.dc-img{height:210px;position:relative;overflow:hidden;}
+.dc-img-inner{width:100%;height:100%;position:relative;display:flex;align-items:center;justify-content:center;}
+.dc-img-inner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;transition:transform .45s ease;}
+.dog-card:hover .dc-img-inner img{transform:scale(1.07);}
+.dc-emoji{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:7rem;z-index:1;}
+.dc-status{position:absolute;top:.8rem;right:.8rem;padding:.28rem .85rem;border-radius:20px;font-size:.68rem;font-weight:900;letter-spacing:.4px;text-transform:uppercase;backdrop-filter:blur(6px);z-index:3;}
+.s-avail{background:rgba(232,245,233,.95);color:#1b5e20;}
+.s-spon{background:rgba(255,243,224,.95);color:#e65100;}
+.s-adopt{background:rgba(227,242,253,.95);color:#1565c0;}
+.dc-gender{position:absolute;top:.8rem;left:.8rem;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.85rem;backdrop-filter:blur(6px);z-index:3;}
+.g-m{background:rgba(227,242,253,.9);}
+.g-f{background:rgba(252,228,236,.9);}
+.dc-body{padding:1.3rem 1.4rem 1.5rem;display:flex;flex-direction:column;flex:1;}
+.dc-name{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--b8);}
+.dc-meta{display:flex;gap:.4rem;flex-wrap:wrap;margin:.25rem 0 .85rem;}
+.dc-chip{background:var(--b2);border-radius:7px;padding:.15rem .55rem;font-size:.73rem;font-weight:700;color:var(--b6);}
+.dc-story{font-size:.875rem;color:var(--muted);line-height:1.75;margin-bottom:1rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:1;}
+.spbar{margin:.5rem 0 1rem;}
+.spbar-row{display:flex;justify-content:space-between;font-size:.75rem;font-weight:700;color:var(--b6);margin-bottom:.35rem;}
+.spbar-track{background:var(--b2);border-radius:8px;height:9px;overflow:hidden;}
+.spbar-fill{height:100%;background:linear-gradient(90deg,#27ae60,#66bb6a);border-radius:8px;transition:width 1.3s ease;}
+.spbar-fill.done{background:linear-gradient(90deg,#1565c0,#42a5f5);}
+.dc-btn{width:100%;padding:.8rem;background:linear-gradient(135deg,#4e2e10,#2e1600);color:#fff;border:none;border-radius:13px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.92rem;font-weight:700;cursor:pointer;transition:all .2s;margin-top:.3rem;}
+.dc-btn:hover{transform:scale(1.02);box-shadow:0 6px 22px rgba(46,22,0,.25);}
+.dc-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none;}
+
+/* ── LOAD MORE ── */
+.load-more-wrap{text-align:center;margin-top:2.5rem;}
+.load-more-btn{padding:1rem 3rem;background:#fff;border:2.5px solid var(--b5);border-radius:14px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.95rem;font-weight:800;color:var(--b7);cursor:pointer;transition:all .2s;}
+.load-more-btn:hover{background:var(--b7);color:#fff;border-color:var(--b7);}
+.load-more-info{font-size:.82rem;color:var(--muted);margin-top:.7rem;font-weight:600;}
+
+/* ── DOG DETAIL MODAL ── */
+.detail-modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);z-index:1100;display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity .25s;}
+.detail-modal-ov.open{opacity:1;pointer-events:all;}
+.detail-sheet{background:#fff;border-radius:26px;width:100%;max-width:600px;max-height:92vh;overflow-y:auto;position:relative;transform:translateY(30px);transition:transform .3s cubic-bezier(.25,.46,.45,.94);}
+.detail-modal-ov.open .detail-sheet{transform:translateY(0);}
+.detail-hero{height:260px;position:relative;overflow:hidden;border-radius:24px 24px 0 0;}
+.detail-hero-img{width:100%;height:100%;object-fit:cover;}
+.detail-hero-em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9rem;}
+.detail-close{position:absolute;top:1rem;right:1rem;background:rgba(0,0,0,.45);border:none;width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:1.2rem;color:#fff;display:flex;align-items:center;justify-content:center;z-index:5;backdrop-filter:blur(4px);}
+.detail-status-badge{position:absolute;top:1rem;left:1rem;padding:.3rem .9rem;border-radius:20px;font-size:.72rem;font-weight:900;letter-spacing:.4px;text-transform:uppercase;backdrop-filter:blur(6px);z-index:5;}
+.detail-body{padding:1.8rem 2rem 2rem;}
+.detail-name{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--b8);}
+.detail-meta-row{display:flex;gap:.5rem;flex-wrap:wrap;margin:.4rem 0 1.2rem;}
+.detail-chip{background:var(--b2);border-radius:8px;padding:.22rem .7rem;font-size:.8rem;font-weight:700;color:var(--b6);}
+.detail-badges{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.3rem;}
+.detail-badge{display:inline-flex;align-items:center;gap:.3rem;padding:.3rem .85rem;border-radius:20px;font-size:.78rem;font-weight:700;}
+.db-vacc{background:#e8f5e9;color:#1b5e20;}
+.db-neut{background:#e3f2fd;color:#1565c0;}
+.db-dog{background:#fff3e0;color:#e65100;}
+.detail-story{font-size:.92rem;color:#555;line-height:1.85;margin-bottom:1.5rem;}
+.detail-spbar{margin-bottom:1.5rem;}
+.detail-spbar-row{display:flex;justify-content:space-between;font-size:.82rem;font-weight:700;color:var(--b6);margin-bottom:.45rem;}
+.detail-spbar-track{background:var(--b2);border-radius:10px;height:12px;overflow:hidden;}
+.detail-spbar-fill{height:100%;background:linear-gradient(90deg,#27ae60,#66bb6a);border-radius:10px;transition:width 1.3s ease;}
+.detail-spbar-fill.done{background:linear-gradient(90deg,#1565c0,#42a5f5);}
+.detail-pct{font-size:1.1rem;font-weight:800;color:var(--b7);margin-top:.4rem;}
+.detail-action-btn{width:100%;padding:.95rem;background:linear-gradient(135deg,#4e2e10,#2e1600);color:#fff;border:none;border-radius:14px;font-family:'Plus Jakarta Sans',sans-serif;font-size:1rem;font-weight:800;cursor:pointer;transition:all .2s;}
+.detail-action-btn:hover{transform:scale(1.02);box-shadow:0 8px 24px rgba(46,22,0,.3);}
+.detail-action-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none;}
+
+/* adopted showcase */
+.adopted-showcase{background:linear-gradient(135deg,#fdf6ee,#fef9f0);border:2px solid var(--b3);border-radius:24px;padding:2.5rem 2rem;margin-top:3rem;}
+.as-header{text-align:center;margin-bottom:2rem;}
+.as-header .icon{font-size:3.5rem;display:block;margin-bottom:.7rem;}
+.as-title{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--b8);}
+.as-sub{color:var(--muted);font-size:.9rem;margin-top:.4rem;line-height:1.6;}
+.adopted-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1.2rem;}
+.adopted-card{background:#fff;border-radius:18px;overflow:hidden;border:2px solid var(--b3);transition:all .25s;cursor:pointer;}
+.adopted-card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(46,22,0,.1);border-color:var(--b5);}
+.ac-top{padding:1.5rem 1.3rem 1rem;display:flex;gap:1rem;align-items:center;}
+.ac-avatar{width:65px;height:65px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.2rem;flex-shrink:0;overflow:hidden;position:relative;}
+.ac-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;}
+.ac-avatar-em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.2rem;z-index:1;}
+.ac-name{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:var(--b8);}
+.ac-breed{font-size:.78rem;color:var(--muted);font-weight:600;margin-top:.15rem;}
+.ac-story{padding:.2rem 1.3rem 1rem;font-size:.82rem;color:var(--muted);line-height:1.7;}
+.ac-badge{display:inline-flex;align-items:center;gap:.35rem;margin:.4rem 1.3rem 1.3rem;background:linear-gradient(135deg,var(--b2),var(--b3));border-radius:20px;padding:.3rem .9rem;font-size:.73rem;font-weight:800;color:var(--b7);}
+.as-stats-row{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin-top:2rem;padding-top:1.5rem;border-top:2px solid var(--b3);}
+.as-stat{text-align:center;}
+.as-stat-num{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--b7);}
+.as-stat-lbl{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;}
+.dogs-cta{background:linear-gradient(135deg,#4e2e10,#2e1600);border-radius:22px;padding:3.5rem 2rem;text-align:center;color:#fff;margin-top:3rem;position:relative;overflow:hidden;}
+.dogs-cta::before{content:'🐾';position:absolute;font-size:14rem;opacity:.05;bottom:-3rem;right:-2rem;pointer-events:none;}
+
+/* SPONSOR MODAL */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:1200;display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity .25s;}
+.modal-ov.open{opacity:1;pointer-events:all;}
+.spon-sheet{background:#fff;border-radius:24px;max-width:480px;width:95%;max-height:92vh;overflow-y:auto;position:relative;}
+.spon-hero{padding:2rem 1.8rem 1.5rem;color:#fff;position:relative;}
+.spon-hero-close{position:absolute;top:1rem;right:1rem;background:rgba(255,255,255,.2);border:none;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:1.1rem;color:#fff;display:flex;align-items:center;justify-content:center;}
+.spon-body{padding:0 1.8rem 2rem;}
+.amt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:.8rem 0 1.2rem;}
+.amt-cell{padding:.8rem .3rem;border:2.5px solid var(--b3);border-radius:13px;cursor:pointer;text-align:center;transition:all .2s;}
+.amt-val{font-size:1rem;font-weight:800;color:var(--b7);}
+.amt-sub{font-size:.67rem;color:var(--muted);margin-top:.15rem;font-weight:600;}
+.amt-cell.on{background:linear-gradient(135deg,#4e2e10,#2e1600);border-color:#2e1600;}
+.amt-cell.on .amt-val,.amt-cell.on .amt-sub{color:#fff;}
+.no-results{grid-column:1/-1;text-align:center;padding:4rem 2rem;color:var(--muted);}
+</style>
+</head><body>
+<div id="nav"></div>
+<div style="padding-top:65px">
+
+<div class="dogs-hero">
+  <div class="dh-badge">🐾 Our Rescue Family</div>
+  <h1>Meet Our Rescue Dogs</h1>
+  <p>Each dog here has a story of survival, love and hope. Adopt one, sponsor their care, or simply come say hello — every visit changes a life.</p>
+</div>
+
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat-item"><div class="stat-num">120+</div><div class="stat-lbl">Dogs Rescued</div></div>
+    <div class="stat-item"><div class="stat-num" id="availCount">–</div><div class="stat-lbl">Awaiting Homes</div></div>
+    <div class="stat-item"><div class="stat-num" id="adoptedCount">–</div><div class="stat-lbl">Adopted</div></div>
+    <div class="stat-item"><div class="stat-num">100%</div><div class="stat-lbl">Vet Certified</div></div>
+  </div>
+</div>
+
+<div class="dogs-con">
+
+  <!-- SEARCH + FILTER BAR -->
+  <div class="search-filter-bar">
+    <div class="search-row">
+      <div class="search-input-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search by name or breed…" oninput="onSearch()" autocomplete="off">
+        <button class="search-clear" id="searchClear" onclick="clearSearch()">✕</button>
+      </div>
+      <div class="results-count" id="resultsCount"></div>
+    </div>
+    <div class="filter-chips-row">
+      <span class="filter-label">Status:</span>
+      <button class="fc on" data-group="status" data-val="all"    onclick="setFilter('status','all',this)">🐾 All</button>
+      <button class="fc"    data-group="status" data-val="available" onclick="setFilter('status','available',this)">🏠 Available</button>
+      <button class="fc"    data-group="status" data-val="sponsored" onclick="setFilter('status','sponsored',this)">❤️ Sponsored</button>
+      <button class="fc"    data-group="status" data-val="adopted"   onclick="setFilter('status','adopted',this)">✅ Adopted</button>
+      <div class="filter-divider"></div>
+      <span class="filter-label">Gender:</span>
+      <button class="fc on" data-group="gender" data-val="all"    onclick="setFilter('gender','all',this)">All</button>
+      <button class="fc"    data-group="gender" data-val="Male"   onclick="setFilter('gender','Male',this)">♂ Male</button>
+      <button class="fc"    data-group="gender" data-val="Female" onclick="setFilter('gender','Female',this)">♀ Female</button>
+      <div class="filter-divider"></div>
+      <button class="fc" id="dogFriendlyBtn" onclick="toggleDogFriendly()">🐕 Dog-Friendly Only</button>
+    </div>
+  </div>
+
+  <div class="dogs-grid" id="dogsGrid">
+    <div style="grid-column:1/-1;text-align:center;padding:5rem 2rem;color:var(--muted)">
+      <div style="font-size:3rem;margin-bottom:1rem">🐾</div>
+      <p style="font-weight:600;font-size:1rem">Loading our rescue family…</p>
+    </div>
+  </div>
+
+  <!-- LOAD MORE -->
+  <div class="load-more-wrap" id="loadMoreWrap" style="display:none">
+    <button class="load-more-btn" onclick="loadMore()">Load More Dogs 🐾</button>
+    <div class="load-more-info" id="loadMoreInfo"></div>
+  </div>
+
+  <div id="adoptedShowcase" style="display:none" class="adopted-showcase">
+    <div class="as-header">
+      <span class="icon">🎉</span>
+      <div class="as-title">Happy Tails — Forever Homes Found</div>
+      <p class="as-sub">These incredible dogs trusted us with their hearts — and wonderful families gave them the homes they deserved.</p>
+    </div>
+    <div class="adopted-grid" id="adoptedGrid"></div>
+    <div class="as-stats-row">
+      <div class="as-stat"><div class="as-stat-num">80+</div><div class="as-stat-lbl">Total Adopted</div></div>
+      <div class="as-stat"><div class="as-stat-num">30</div><div class="as-stat-lbl">Days Post-Support</div></div>
+      <div class="as-stat"><div class="as-stat-num">100%</div><div class="as-stat-lbl">Vet Records Included</div></div>
+      <div class="as-stat"><div class="as-stat-num">4.9★</div><div class="as-stat-lbl">Adopter Rating</div></div>
+    </div>
+  </div>
+
+  <div class="dogs-cta">
+    <div style="font-size:3rem;margin-bottom:.8rem">🏠</div>
+    <h3 style="font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:700;margin-bottom:.7rem">Ready to Give a Dog a Home?</h3>
+    <p style="opacity:.85;font-size:.98rem;max-width:520px;margin:0 auto 1.8rem;line-height:1.75">Visit us at the café, meet our dogs in person, and fall in love. Our adoption process is simple and backed by full vet support + 30-day helpline.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <a href="reservation.html" style="display:inline-block;background:#fff;color:var(--b8);padding:.95rem 2.4rem;border-radius:14px;font-weight:800;font-size:1rem;text-decoration:none">📅 Book a Visit</a>
+      <a href="donate.html" style="display:inline-block;background:rgba(255,255,255,.12);color:#fff;padding:.95rem 2.4rem;border-radius:14px;font-weight:800;font-size:1rem;text-decoration:none;border:2px solid rgba(255,255,255,.25)">🐾 Donate Now</a>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- DOG DETAIL MODAL -->
+<div class="detail-modal-ov" id="detailModal" onclick="closeDetailModal(event)">
+  <div class="detail-sheet" id="detailSheet">
+    <div class="detail-hero" id="detailHero">
+      <div class="detail-hero-em" id="detailHeroEm">🐶</div>
+      <img class="detail-hero-img" id="detailHeroImg" src="" alt="" style="display:none" onerror="this.style.display='none'">
+      <button class="detail-close" onclick="closeDetailModalDirect()">✕</button>
+      <span class="detail-status-badge" id="detailStatusBadge"></span>
+    </div>
+    <div class="detail-body">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem;margin-bottom:.3rem">
+        <div class="detail-name" id="detailName"></div>
+        <div style="font-size:1.4rem" id="detailGenderIcon"></div>
+      </div>
+      <div class="detail-meta-row" id="detailMeta"></div>
+      <div class="detail-badges" id="detailBadges"></div>
+      <p class="detail-story" id="detailStory"></p>
+      <div class="detail-spbar" id="detailSpbarWrap">
+        <div class="detail-spbar-row"><span id="detailRaised"></span><span id="detailGoal"></span></div>
+        <div class="detail-spbar-track"><div class="detail-spbar-fill" id="detailSpbarFill" style="width:0%"></div></div>
+        <div class="detail-pct" id="detailPct"></div>
+      </div>
+      <button class="detail-action-btn" id="detailActionBtn" onclick="openSponsorFromDetail()"></button>
+    </div>
+  </div>
+</div>
+
+<!-- SPONSOR MODAL -->
+<div class="modal-ov" id="sponsorModal">
+  <div class="spon-sheet">
+    <div class="spon-hero" id="sponHero">
+      <button class="spon-hero-close" onclick="closeSponsorModal()">✕</button>
+      <div id="sponEm" style="width:90px;height:90px;border-radius:50%;overflow:hidden;margin:0 auto .8rem;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:3.5rem;border:3px solid rgba(255,255,255,.3)">🐶</div>
+      <div style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:700" id="sponName2"></div>
+      <div style="opacity:.75;font-size:.88rem;margin-top:.2rem" id="sponBreed2"></div>
+      <div style="margin-top:1.1rem;background:rgba(255,255,255,.15);border-radius:12px;padding:.9rem 1rem;">
+        <div style="display:flex;justify-content:space-between;font-size:.77rem;font-weight:700;margin-bottom:.4rem" id="sponProgLbl"></div>
+        <div style="background:rgba(255,255,255,.25);border-radius:6px;height:8px"><div id="sponProgBar" style="height:100%;background:#fff;border-radius:6px;width:0%;transition:width 1s ease"></div></div>
+      </div>
+    </div>
+    <div class="spon-body">
+      <p style="font-size:.875rem;color:var(--muted);line-height:1.75;margin:1.3rem 0" id="sponStory2"></p>
+      <div style="font-size:.77rem;font-weight:800;color:var(--b6);letter-spacing:.5px;text-transform:uppercase;margin-bottom:.5rem">Choose Amount</div>
+      <div class="amt-grid">
+        <div class="amt-cell" onclick="pickAmt(200,this)"><div class="amt-val">₹200</div><div class="amt-sub">1 week food</div></div>
+        <div class="amt-cell on" onclick="pickAmt(500,this)"><div class="amt-val">₹500</div><div class="amt-sub">Monthly care</div></div>
+        <div class="amt-cell" onclick="pickAmt(1000,this)"><div class="amt-val">₹1,000</div><div class="amt-sub">Full month</div></div>
+        <div class="amt-cell" onclick="pickAmt(2500,this)"><div class="amt-val">₹2,500</div><div class="amt-sub">Surgery fund</div></div>
+        <div class="amt-cell" onclick="pickAmt(5000,this)"><div class="amt-val">₹5,000</div><div class="amt-sub">Full sponsor</div></div>
+        <div class="amt-cell" onclick="pickAmt(0,this)"><div class="amt-val">Custom</div><div class="amt-sub">Your amount</div></div>
+      </div>
+      <div id="customAmtBox" style="display:none" class="ai"><label>Custom Amount (₹, min ₹50)</label><input id="sponCustom" type="number" min="50" placeholder="e.g. 750"></div>
+      <div class="ai"><label>Your Name</label><input id="sponNameIn" type="text" placeholder="Priya Sharma"></div>
+      <div class="ai"><label>Email (for receipt)</label><input id="sponEmailIn" type="email" placeholder="you@gmail.com"></div>
+      <div class="ai"><label>Message to the dog 🐾 (optional)</label><input id="sponMsgIn" type="text" placeholder="Stay strong, Bruno!"></div>
+      <div id="sponOk" style="display:none;background:#e8f5e9;border:2px solid #a5d6a7;border-radius:14px;padding:1.3rem;text-align:center;margin:.8rem 0">
+        <div style="font-size:2.5rem;margin-bottom:.4rem">🐾</div>
+        <div style="font-weight:800;color:#1b5e20" id="sponOkMsg"></div>
+      </div>
+      <button class="btn-full" id="sponSubmitBtn" onclick="submitSponsor()" style="margin-top:.6rem">Sponsor Now ❤️</button>
+      <p style="text-align:center;font-size:.75rem;color:var(--muted);margin-top:.5rem">100% goes directly to dog care · 80G tax receipt available</p>
+    </div>
+  </div>
+</div>
+
+<div id="footer"></div>
+<div id="toast" class="toast"></div>
+<script src="shared.js"></script>
+<script>
+document.getElementById('nav').innerHTML    = buildNav('dogs.html');
+document.getElementById('footer').innerHTML = buildFooter();
+
+let allDogs = [], activeDog = null, chosenAmt = 500;
+
+// ── FILTER STATE ──────────────────────────────────────────────────────────────
+let filters = { status: 'all', gender: 'all', dogFriendly: false, search: '' };
+
+// ── PAGINATION ────────────────────────────────────────────────────────────────
+const PAGE_SIZE = 12;
+let visibleCount = PAGE_SIZE;
+
+/* ── AUTO IMAGE RESOLVER ──────────────────────────────────────────────────────
+ * Priority: 1) photo_url stored in DB  2) images/dogs/[name].jpeg  3) .jpg fallback
+ * Works for ALL dogs — existing and any new ones added via admin.
+ * Just drop  images/dogs/[dogname in lowercase].jpeg  and it shows automatically.
+ * ─────────────────────────────────────────────────────────────────────────── */
+function dogImg(d) {
+  // 1. Use DB-stored URL first (set via admin update_photo)
+  if (d.photo_url && d.photo_url.trim()) return d.photo_url.trim();
+  // 2. Auto-derive path from dog name — works for every dog, including new ones
+  const key = (d.name || '').toLowerCase().trim().replace(/\s+/g, '-');
+  return 'images/dogs/' + key + '.jpeg';
+  // Note: onerror on <img> tags handles missing files gracefully (shows emoji fallback)
+}
+
+// ── LOAD ──────────────────────────────────────────────────────────────────────
+async function loadDogs() {
+  const grid = document.getElementById('dogsGrid');
+  grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:5rem 2rem;color:var(--muted)"><div style="font-size:3rem;margin-bottom:1rem">🐾</div><p style="font-weight:600;font-size:1rem">Loading our rescue family…</p></div>';
+  try {
+    const data = await pbFetch('dogs.php', { action: 'list' });
+    if (!data.success) throw new Error(data.message || 'Failed to load');
+    allDogs = data.dogs || [];
+    visibleCount = PAGE_SIZE;
+    renderAll();
+  } catch(e) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:5rem 2rem;color:var(--muted)">
+      <div style="font-size:3rem;margin-bottom:1rem">😕</div>
+      <p style="font-weight:600">Could not load rescue dogs.</p>
+      <p style="font-size:.8rem;margin-top:.5rem;color:#c0392b">${e.message}</p>
+      <button onclick="loadDogs()" style="margin-top:1rem;padding:.65rem 1.6rem;background:var(--b7);color:#fff;border:none;border-radius:10px;cursor:pointer;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif">↻ Retry</button>
+    </div>`;
+  }
+}
+
+// ── FILTER HELPERS ────────────────────────────────────────────────────────────
+function setFilter(group, val, btn) {
+  filters[group] = val;
+  document.querySelectorAll('[data-group="'+group+'"]').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  visibleCount = PAGE_SIZE;
+  renderAll();
+}
+function toggleDogFriendly() {
+  filters.dogFriendly = !filters.dogFriendly;
+  const btn = document.getElementById('dogFriendlyBtn');
+  btn.classList.toggle('on-green', filters.dogFriendly);
+  visibleCount = PAGE_SIZE;
+  renderAll();
+}
+function onSearch() {
+  const v = document.getElementById('searchInput').value;
+  filters.search = v.toLowerCase().trim();
+  document.getElementById('searchClear').style.display = v ? 'block' : 'none';
+  visibleCount = PAGE_SIZE;
+  renderAll();
+}
+function clearSearch() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('searchClear').style.display = 'none';
+  filters.search = '';
+  visibleCount = PAGE_SIZE;
+  renderAll();
+}
+function loadMore() {
+  visibleCount += PAGE_SIZE;
+  renderAll();
+}
+
+// ── APPLY FILTERS ─────────────────────────────────────────────────────────────
+function applyFilters(dogs) {
+  return dogs.filter(d => {
+    if (d.status === 'archived') return false;
+    if (filters.status !== 'all' && d.status !== filters.status) return false;
+    if (filters.gender !== 'all' && d.gender !== filters.gender) return false;
+    if (filters.dogFriendly && d.good_with_dogs != 1) return false;
+    if (filters.search) {
+      const hay = ((d.name||'') + ' ' + (d.breed||'')).toLowerCase();
+      if (!hay.includes(filters.search)) return false;
+    }
+    return true;
+  });
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function renderAll() {
+  const avail   = allDogs.filter(d => d.status === 'available').length;
+  const adopted = allDogs.filter(d => d.status === 'adopted');
+  document.getElementById('availCount').textContent   = avail;
+  document.getElementById('adoptedCount').textContent = (adopted.length + 74) + '+';
+
+  // Non-adopted cards (respects all filters)
+  const filtered = (filters.status === 'adopted')
+    ? []
+    : applyFilters(allDogs.filter(d => d.status !== 'adopted'));
+
+  // Update results count
+  const countEl = document.getElementById('resultsCount');
+  if (filters.search || filters.gender !== 'all' || filters.dogFriendly || filters.status !== 'all') {
+    const totalFiltered = applyFilters(allDogs.filter(d => d.status !== 'adopted')).length;
+    countEl.textContent = totalFiltered + (totalFiltered === 1 ? ' dog found' : ' dogs found');
+  } else {
+    countEl.textContent = '';
+  }
+
+  const grid = document.getElementById('dogsGrid');
+  const toShow = filtered.slice(0, visibleCount);
+
+  if (filtered.length === 0 && filters.status !== 'adopted') {
+    grid.innerHTML = '<div class="no-results"><div style="font-size:3rem;margin-bottom:.8rem">🔍</div><p style="font-weight:600">No dogs match your search.</p><button onclick="resetFilters()" style="margin-top:1rem;padding:.6rem 1.5rem;background:var(--b7);color:#fff;border:none;border-radius:10px;cursor:pointer;font-weight:700;font-family:\'Plus Jakarta Sans\',sans-serif">Clear Filters</button></div>';
+  } else {
+    grid.innerHTML = toShow.map(buildCard).join('');
+    requestAnimationFrame(() => {
+      document.querySelectorAll('[data-pct]').forEach(el => { el.style.width = el.dataset.pct + '%'; });
+    });
+  }
+
+  // Load more button
+  const lmWrap = document.getElementById('loadMoreWrap');
+  if (filtered.length > visibleCount) {
+    lmWrap.style.display = 'block';
+    const remaining = filtered.length - visibleCount;
+    document.getElementById('loadMoreInfo').textContent = 'Showing ' + visibleCount + ' of ' + filtered.length + ' dogs · ' + remaining + ' more';
+  } else {
+    lmWrap.style.display = 'none';
+  }
+
+  // Adopted showcase
+  const adoptedFiltered = applyFilters(adopted);
+  const showcase = document.getElementById('adoptedShowcase');
+  const showAdopted = (filters.status === 'all' || filters.status === 'adopted') && adoptedFiltered.length;
+  if (showAdopted) {
+    showcase.style.display = 'block';
+    document.getElementById('adoptedGrid').innerHTML = adoptedFiltered.map(buildAdoptedCard).join('');
+  } else {
+    showcase.style.display = 'none';
+  }
+}
+
+function resetFilters() {
+  filters = { status: 'all', gender: 'all', dogFriendly: false, search: '' };
+  document.querySelectorAll('[data-group]').forEach(b => {
+    b.classList.toggle('on', b.dataset.val === 'all');
+  });
+  document.getElementById('dogFriendlyBtn').classList.remove('on-green');
+  document.getElementById('searchInput').value = '';
+  document.getElementById('searchClear').style.display = 'none';
+  visibleCount = PAGE_SIZE;
+  renderAll();
+}
+
+// ── BUILD CARD ────────────────────────────────────────────────────────────────
+function buildCard(d) {
+  const pct   = parseInt(d.sponsor_pct || 0);
+  const bg    = 'linear-gradient(135deg,' + (d.color_from||'#4e2e10') + ',' + (d.color_to||'#2e1600') + ')';
+  const src   = dogImg(d);
+  const emo   = d.photo_emoji || '🐶';
+  const imgHtml = src ? '<img src="'+src+'" alt="'+d.name+'" loading="lazy" onload="this.previousElementSibling.style.display=\'none\'" onerror="this.remove()">' : '';
+  const statusCls   = {available:'s-avail',sponsored:'s-spon',adopted:'s-adopt'}[d.status]||'s-avail';
+  const statusLabel = {available:'🏠 Available',sponsored:'💛 Sponsored',adopted:'✅ Adopted'}[d.status]||'Available';
+  const gClass = d.gender === 'Female' ? 'g-f' : 'g-m';
+  const gIcon  = d.gender === 'Female' ? '♀️' : '♂️';
+  const chips = [
+    d.vaccinated == 1     ? '💉 Vaccinated'    : '',
+    d.neutered   == 1     ? '✂️ Neutered'      : '',
+    d.good_with_dogs == 1 ? '🐕 Dog-Friendly'  : '',
+  ].filter(Boolean).map(t => '<span class="dc-chip">'+t+'</span>').join('');
+  const barHtml = d.status !== 'adopted' ? `
+    <div class="spbar">
+      <div class="spbar-row"><span>₹${parseFloat(d.sponsor_raised||0).toLocaleString('en-IN')} raised</span><span>₹${parseFloat(d.sponsor_goal||5000).toLocaleString('en-IN')} goal</span></div>
+      <div class="spbar-track"><div class="spbar-fill ${pct>=100?'done':''}" data-pct="${pct}" style="width:0%"></div></div>
+    </div>` : '';
+  const btnDis = d.status !== 'available' ? 'disabled' : '';
+  const btnTxt = d.status === 'adopted' ? '✅ Adopted — Found a Home' : d.status === 'sponsored' ? '💛 Fully Sponsored' : '❤️ Sponsor This Dog';
+
+  return `<div class="dog-card" onclick="openDetailModal(${d.id})">
+    <div class="dc-img" style="background:${bg}">
+      <div class="dc-img-inner">
+        <div class="dc-emoji">${emo}</div>${imgHtml}
+      </div>
+      <span class="dc-status ${statusCls}">${statusLabel}</span>
+      <span class="dc-gender ${gClass}">${gIcon}</span>
+    </div>
+    <div class="dc-body">
+      <div class="dc-name">${d.name}</div>
+      <div class="dc-meta">
+        <span class="dc-chip">${d.breed||'Mixed Breed'}</span>
+        ${d.age ? '<span class="dc-chip">'+d.age+'</span>' : ''}
+        <span class="dc-chip">${d.gender||''}</span>
+      </div>
+      <div style="display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.85rem">${chips}</div>
+      <p class="dc-story">${d.story||''}</p>
+      ${barHtml}
+      <button class="dc-btn" ${btnDis} onclick="event.stopPropagation();${d.status==='available'?'openSponsor('+d.id+')':''}">${btnTxt}</button>
+    </div>
+  </div>`;
+}
+
+// ── BUILD ADOPTED CARD ────────────────────────────────────────────────────────
+function buildAdoptedCard(d) {
+  const bg  = 'linear-gradient(135deg,'+(d.color_from||'#4e2e10')+','+(d.color_to||'#2e1600')+')';
+  const src = dogImg(d);
+  const emo = d.photo_emoji || '🐶';
+  const imgHtml = src ? '<img src="'+src+'" alt="'+d.name+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2" onerror="this.remove()">' : '';
+  return `<div class="adopted-card" onclick="openDetailModal(${d.id})">
+    <div class="ac-top">
+      <div class="ac-avatar" style="background:${bg}"><div class="ac-avatar-em">${emo}</div>${imgHtml}</div>
+      <div><div class="ac-name">${d.name}</div><div class="ac-breed">${d.breed||'Mixed Breed'} · ${d.age||''} · ${d.gender||''}</div></div>
+    </div>
+    <div class="ac-story">${d.story||''}</div>
+    <div class="ac-badge">🎉 Forever Home Found</div>
+  </div>`;
+}
+
+// ── DETAIL MODAL ──────────────────────────────────────────────────────────────
+function openDetailModal(id) {
+  const d = allDogs.find(x => x.id == id);
+  if (!d) return;
+  activeDog = d;
+  const bg  = 'linear-gradient(135deg,'+(d.color_from||'#4e2e10')+','+(d.color_to||'#2e1600')+')';
+  const src = dogImg(d);
+
+  document.getElementById('detailHero').style.background = bg;
+  const heroImg = document.getElementById('detailHeroImg');
+  const heroEm  = document.getElementById('detailHeroEm');
+  if (src) {
+    heroImg.src = src;
+    heroImg.alt = d.name;
+    heroImg.style.display = 'block';
+    heroImg.onload  = () => { heroEm.style.display = 'none'; };
+    heroImg.onerror = () => { heroImg.style.display = 'none'; heroEm.style.display = 'flex'; };
+  } else {
+    heroImg.style.display = 'none';
+    heroEm.style.display  = 'flex';
+    heroEm.textContent    = d.photo_emoji || '🐶';
+  }
+
+  const statusCls   = {available:'s-avail',sponsored:'s-spon',adopted:'s-adopt'}[d.status]||'s-avail';
+  const statusLabel = {available:'🏠 Available',sponsored:'💛 Sponsored',adopted:'✅ Adopted'}[d.status]||'';
+  document.getElementById('detailStatusBadge').className = 'detail-status-badge ' + statusCls;
+  document.getElementById('detailStatusBadge').textContent = statusLabel;
+
+  document.getElementById('detailName').textContent = d.name;
+  document.getElementById('detailGenderIcon').textContent = d.gender === 'Female' ? '♀️' : '♂️';
+
+  document.getElementById('detailMeta').innerHTML = [
+    d.breed  ? '<span class="detail-chip">'+d.breed+'</span>' : '',
+    d.age    ? '<span class="detail-chip">'+d.age+'</span>'   : '',
+    d.gender ? '<span class="detail-chip">'+d.gender+'</span>' : '',
+  ].filter(Boolean).join('');
+
+  const badges = [];
+  if (d.vaccinated == 1)     badges.push('<span class="detail-badge db-vacc">💉 Vaccinated</span>');
+  if (d.neutered   == 1)     badges.push('<span class="detail-badge db-neut">✂️ Neutered</span>');
+  if (d.good_with_dogs == 1) badges.push('<span class="detail-badge db-dog">🐕 Dog-Friendly</span>');
+  document.getElementById('detailBadges').innerHTML = badges.join('');
+
+  document.getElementById('detailStory').textContent = d.story || '';
+
+  const raised = parseFloat(d.sponsor_raised || 0);
+  const goal   = parseFloat(d.sponsor_goal   || 5000);
+  const pct    = Math.min(100, Math.round((raised / goal) * 100));
+  const spWrap = document.getElementById('detailSpbarWrap');
+  if (d.status !== 'adopted') {
+    spWrap.style.display = 'block';
+    document.getElementById('detailRaised').textContent = '₹' + raised.toLocaleString('en-IN') + ' raised';
+    document.getElementById('detailGoal').textContent   = '₹' + goal.toLocaleString('en-IN') + ' goal';
+    const fill = document.getElementById('detailSpbarFill');
+    fill.className = 'detail-spbar-fill' + (pct >= 100 ? ' done' : '');
+    setTimeout(() => { fill.style.width = pct + '%'; }, 80);
+    document.getElementById('detailPct').textContent = pct + '% sponsored';
+  } else {
+    spWrap.style.display = 'none';
+  }
+
+  const actionBtn = document.getElementById('detailActionBtn');
+  if (d.status === 'available') {
+    actionBtn.disabled    = false;
+    actionBtn.textContent = '❤️ Sponsor ' + d.name;
+  } else if (d.status === 'sponsored') {
+    actionBtn.disabled    = true;
+    actionBtn.textContent = '💛 Fully Sponsored — Thank You!';
+  } else {
+    actionBtn.disabled    = true;
+    actionBtn.textContent = '✅ ' + d.name + ' Found a Forever Home';
+  }
+
+  document.getElementById('detailModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeDetailModal(e) {
+  if (e && e.target !== document.getElementById('detailModal')) return;
+  closeDetailModalDirect();
+}
+function closeDetailModalDirect() {
+  document.getElementById('detailModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function openSponsorFromDetail() {
+  closeDetailModalDirect();
+  setTimeout(() => { if (activeDog) openSponsor(activeDog.id); }, 120);
+}
+
+// ── SPONSOR MODAL ─────────────────────────────────────────────────────────────
+function openSponsor(id) {
+  activeDog = allDogs.find(d => d.id == id);
+  if (!activeDog) return;
+  const bg  = 'linear-gradient(135deg,'+(activeDog.color_from||'#4e2e10')+','+(activeDog.color_to||'#2e1600')+')';
+  const src = dogImg(activeDog);
+  document.getElementById('sponHero').style.background = bg;
+  const emEl = document.getElementById('sponEm');
+  if (src) {
+    emEl.innerHTML = '<img src="'+src+'" alt="'+activeDog.name+'" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.textContent=\''+(activeDog.photo_emoji||'🐶')+'\'">'; 
+  } else { emEl.textContent = activeDog.photo_emoji || '🐶'; }
+  document.getElementById('sponName2').textContent  = activeDog.name;
+  document.getElementById('sponBreed2').textContent = (activeDog.breed||'') + (activeDog.age ? ' · '+activeDog.age : '');
+  document.getElementById('sponStory2').textContent = activeDog.story || '';
+  const raised = parseFloat(activeDog.sponsor_raised||0), goal = parseFloat(activeDog.sponsor_goal||5000);
+  const pct = Math.min(100, Math.round((raised/goal)*100));
+  document.getElementById('sponProgLbl').innerHTML = '<span>₹'+raised.toLocaleString('en-IN')+' raised</span><span>'+pct+'%</span>';
+  document.getElementById('sponProgBar').style.width = pct + '%';
+  const u = getUser();
+  if (u) { document.getElementById('sponNameIn').value = u.userName||''; document.getElementById('sponEmailIn').value = u.email||''; }
+  document.getElementById('sponOk').style.display        = 'none';
+  document.getElementById('sponSubmitBtn').style.display = 'block';
+  document.getElementById('sponSubmitBtn').disabled      = false;
+  document.getElementById('sponSubmitBtn').textContent   = 'Sponsor Now ❤️';
+  chosenAmt = 500;
+  document.querySelectorAll('.amt-cell').forEach((c,i) => c.classList.toggle('on', i===1));
+  document.getElementById('customAmtBox').style.display = 'none';
+  document.getElementById('sponsorModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeSponsorModal() {
+  document.getElementById('sponsorModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function pickAmt(amt, btn) {
+  chosenAmt = amt;
+  document.querySelectorAll('.amt-cell').forEach(c => c.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('customAmtBox').style.display = amt === 0 ? 'block' : 'none';
+}
+async function submitSponsor() {
+  const custom = parseInt(document.getElementById('sponCustom').value) || 0;
+  const amount = chosenAmt > 0 ? chosenAmt : custom;
+  const name   = document.getElementById('sponNameIn').value.trim();
+  const email  = document.getElementById('sponEmailIn').value.trim();
+  const msg    = document.getElementById('sponMsgIn').value.trim();
+  if (!amount || amount < 50) { showToast('Minimum sponsorship is ₹50'); return; }
+  if (!name)  { showToast('Please enter your name'); return; }
+  if (!email || !email.includes('@')) { showToast('Please enter a valid email'); return; }
+  const btn = document.getElementById('sponSubmitBtn');
+  btn.disabled = true; btn.textContent = 'Processing…';
+  try {
+    const res = await pbFetch('dogs.php', { action:'sponsor', dogId:activeDog.id, sponsorName:name, sponsorEmail:email, amount, message:msg });
+    btn.disabled = false; btn.textContent = 'Sponsor Now ❤️';
+    if (!res.success) { showToast('❌ ' + res.message); return; }
+    document.getElementById('sponOkMsg').innerHTML = 'Thank you for sponsoring <strong>'+activeDog.name+'</strong>! 🐾<br><span style="font-size:.8rem;color:#388e3c">Ref: '+res.ref+' · ₹'+amount+' donated</span>';
+    document.getElementById('sponOk').style.display = 'block';
+    btn.style.display = 'none';
+    showToast('❤️ Thank you! ' + activeDog.name + ' thanks you!');
+    loadDogs();
+  } catch(e) { btn.disabled=false; btn.textContent='Sponsor Now ❤️'; showToast('❌ Server error.'); }
+}
+window.addEventListener('click', e => { if(e.target === document.getElementById('sponsorModal')) closeSponsorModal(); });
+
+loadDogs();
+</script>
+</body></html>

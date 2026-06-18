@@ -1,0 +1,263 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Menu — Paw and Brew Point</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Wishlist heart on menu cards */
+.mcard{position:relative;}
+.wish-btn{position:absolute;top:.7rem;right:.7rem;background:rgba(255,255,255,.92);border:none;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.1rem;box-shadow:0 2px 8px rgba(0,0,0,.15);transition:all .2s;z-index:2;backdrop-filter:blur(4px);}
+.wish-btn:hover{transform:scale(1.15);}
+.wish-btn.saved{background:#fff0f0;}
+.wish-toast-pill{position:fixed;bottom:5.5rem;left:50%;transform:translateX(-50%);background:var(--b8);color:#fff;padding:.55rem 1.4rem;border-radius:30px;font-size:.85rem;font-weight:700;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;display:flex;align-items:center;gap:.5rem;}
+.wish-toast-pill.show{opacity:1;pointer-events:auto;}
+.wish-pill-link{color:#ffd;text-decoration:underline;font-weight:800;cursor:pointer;background:none;border:none;font-family:inherit;font-size:inherit;padding:0;}
+</style>
+</head><body>
+<div id="nav"></div>
+<div style="padding-top:65px">
+<div class="menu-hero">
+  <span class="sec-lbl">What We Serve</span>
+  <h2 class="sec-title" style="margin:.4rem 0">Our Menu</h2>
+  <p style="color:var(--muted);font-size:1rem;font-weight:600">Crafted with love for humans and furry friends alike</p>
+  <div class="menu-toggle">
+    <button class="menu-toggle-btn on" id="btnHuman" onclick="switchMenu('human')">☕ Human Café Menu</button>
+    <button class="menu-toggle-btn" id="btnDog" onclick="switchMenu('dog')">🐾 Dog Treats Menu</button>
+  </div>
+</div>
+
+<div class="menu-tabs-wrap" id="humanTabsWrap">
+  <div class="menu-tabs">
+    <button class="mt on" onclick="filterHuman('all',this)">All</button>
+    <button class="mt" onclick="filterHuman('coffee',this)">☕ Coffee</button>
+    <button class="mt" onclick="filterHuman('noncoffe',this)">🍵 Non-Coffee</button>
+    <button class="mt" onclick="filterHuman('food',this)">🍽️ Food</button>
+    <button class="mt" onclick="filterHuman('veg',this)">🌿 Veg</button>
+    <button class="mt" onclick="filterHuman('vegan',this)">🌱 Vegan</button>
+  </div>
+</div>
+
+<div class="menu-tabs-wrap" id="dogTabsWrap" style="display:none;background:var(--b8)">
+  <div class="menu-tabs">
+    <button class="mt dog-mt on" onclick="filterDog('all',this)">All</button>
+    <button class="mt dog-mt" onclick="filterDog('treat',this)">🦴 Treats</button>
+    <button class="mt dog-mt" onclick="filterDog('meal',this)">🍖 Meals</button>
+    <button class="mt dog-mt" onclick="filterDog('drink',this)">💧 Drinks</button>
+    <button class="mt dog-mt" onclick="filterDog('veg',this)">🥦 Veggie</button>
+  </div>
+</div>
+
+<section class="menu-sec" id="humanMenu">
+  <div class="menu-grid" id="humanGrid"><div style="padding:3rem;text-align:center;color:var(--muted)">Loading menu…</div></div>
+  <div onclick="switchMenu('dog')" style="margin:2rem 1.6rem 2.5rem;background:var(--b7);border-radius:18px;padding:1.4rem 2rem;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:1rem;box-shadow:0 8px 24px rgba(46,22,0,.18);transition:transform .2s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='none'">
+    <div style="display:flex;align-items:center;gap:1rem">
+      <span style="font-size:2rem">🐾</span>
+      <div>
+        <div style="font-weight:800;font-size:1.05rem;color:#fff">Doggo Delights — For Pets</div>
+        <div style="font-size:.82rem;color:rgba(255,255,255,.75);font-weight:500;margin-top:.2rem">Vet-approved treats, meals and hydration specially crafted for your furry companion</div>
+      </div>
+    </div>
+    <span style="color:#fff;font-size:1.5rem;font-weight:700;opacity:.8">→</span>
+  </div>
+</section>
+
+<section class="menu-sec" id="dogMenuSec" style="display:none;background:var(--b7)">
+  <div style="background:#fff1f1;border:2px solid #f5c6c6;border-radius:16px;margin:1.2rem 1.6rem;padding:1.1rem 1.4rem;display:flex;align-items:flex-start;gap:1rem">
+    <div style="font-size:1.6rem">🚫</div>
+    <div>
+      <div style="font-weight:800;color:#c0392b;font-size:1rem;margin-bottom:.3rem">Outside Food Not Allowed for Dogs</div>
+      <div style="font-size:.85rem;color:#7b3333;font-weight:500">Our vet-approved menu ensures your dog's safety. All items are medically certified.</div>
+    </div>
+  </div>
+  <div class="menu-grid" id="dogGrid"><div style="padding:3rem;text-align:center;color:rgba(255,255,255,.6)">Loading menu…</div></div>
+  <div style="text-align:center;padding:2rem 1.6rem;border-top:2px solid rgba(255,255,255,.12)">
+    <a onclick="switchMenu('human')" style="color:rgba(255,255,255,.8);font-weight:700;font-size:.9rem;cursor:pointer;text-decoration:underline">← Back to Café Menu</a>
+  </div>
+</section>
+</div>
+
+<div id="footer"></div>
+<div id="cartBarWrap"></div>
+<div id="checkoutWrap"></div>
+<div id="customWrap"></div>
+<div id="toast" class="toast"></div>
+<div class="wish-toast-pill" id="wishPill"></div>
+
+<script src="shared.js"></script>
+<script>
+document.getElementById('nav').innerHTML = buildNav('menu.html');
+document.getElementById('footer').innerHTML = buildFooter();
+document.getElementById('cartBarWrap').innerHTML = buildCartBar();
+document.getElementById('checkoutWrap').innerHTML = buildCheckout();
+document.getElementById('customWrap').innerHTML = buildCustomizeOverlay();
+updateCartBar();
+
+const humanItems = [
+  {key:'espresso',name:'Signature Espresso',price:180,desc:'Rich crema, dark chocolate notes, double shot perfection.',img:'images/signature-espresso.jpeg',tag:'Coffee',diet:'veg',customize:true},
+  {key:'latte',name:'Oat Milk Latte',price:220,desc:'Smooth espresso with barista-grade oat milk, perfectly balanced.',img:'images/oat-milk-latte.jpeg',tag:'Coffee',diet:'vegan',customize:true},
+  {key:'matcha',name:'Matcha Haze',price:250,desc:'Premium ceremonial matcha with almond milk and honey.',img:'images/matcha-haze.jpeg',tag:'Non-Coffee',diet:'vegan',customize:true},
+  {key:'coldbrew',name:'Cold Brew',price:260,desc:'18-hour steeped cold brew with brown sugar and cream.',img:'images/cold-brew.jpeg',tag:'Coffee',diet:'veg',customize:true},
+  {key:'hotchoco',name:'Hot Chocolate',price:240,desc:'Rich Valrhona dark chocolate with steamed milk, marshmallows.',img:'images/hot-chocolate.jpeg',tag:'Non-Coffee',diet:'veg',customize:true},
+  {key:'mangolassi',name:'Mango Lassi',price:220,desc:'Thick Alphonso mango blended with chilled yogurt and cardamom.',img:'images/mango-lassi.jpeg',tag:'Non-Coffee',diet:'veg',customize:true},
+  {key:'smoothie',name:'Berry Smoothie',price:270,desc:'Blended strawberry, blueberry, raspberry with banana and coconut.',img:'images/berry-smoothie.jpeg',tag:'Non-Coffee',diet:'vegan',customize:true},
+  {key:'croissant',name:'Butter Croissant',price:120,desc:'Flaky, golden, baked fresh every morning with your choice of filling.',img:'images/butter-croissant.jpeg',tag:'Food',diet:'veg',customize:true},
+  {key:'avotoast',name:'Avocado Toast',price:280,desc:"Thick-cut sourdough with avocado, poached egg and seasoning.",img:'images/avocado-toast.jpeg',tag:'Food',diet:'veg',customize:true},
+  {key:'oats',name:'Overnight Oats',price:200,desc:'Chia, coconut milk, berries and a drizzle of local honey.',img:'images/overnight-oats.jpeg',tag:'Food',diet:'vegan',customize:true},
+  {key:'acai',name:'Acai Bowl',price:320,desc:'Frozen acai with granola, coconut flakes, mango and chia.',img:'images/acai-bowl.jpeg',tag:'Food',diet:'vegan',customize:true},
+  {key:'grilledchicken',name:'Grilled Chicken Sandwich',price:350,desc:'Juicy grilled chicken, lettuce, chipotle mayo on toasted ciabatta.',img:'images/grilled-chicken-sandwich.jpeg',tag:'Food',diet:'nonveg',customize:true},
+  {key:'pancakes',name:'Banana Walnut Pancakes',price:290,desc:'Fluffy buttermilk pancakes with banana, candied walnuts and maple.',img:'images/banana-walnut-pancakes.jpeg',tag:'Food',diet:'veg',customize:true},
+  {key:'falafel',name:'Falafel Wrap',price:280,desc:'Crispy baked falafel, creamy hummus and roasted peppers.',img:'images/falafel-wrap.jpeg',tag:'Food',diet:'vegan',customize:true},
+  {key:'smashburger',name:'Paw Smash Burger',price:420,desc:'Double smash beef patty, aged cheddar, caramelised onions.',img:'images/paw-smash-burger.jpeg',tag:'Food',diet:'nonveg',customize:true},
+  {key:'sunrise',name:'Sunrise Bundle',price:380,desc:'Latte + Croissant + Pup Biscuit for your furry friend.',img:'images/sunrise-bundle.jpeg',tag:'Food',diet:'veg',customize:true},
+];
+const dogItems = [
+  {key:'pb_biscuit',name:'Peanut Butter Biscuit',price:80,desc:'Dog-safe PB biscuits. No xylitol, vet approved.',img:'images/peanut-biscuits.jpeg',tag:'treat',customize:true},
+  {key:'salmon',name:'Salmon Crunchies',price:100,desc:'Baked salmon treats rich in omega-3 fatty acids.',img:'images/salmon-crunchies.jpeg',tag:'treat',customize:true},
+  {key:'sweetpotato',name:'Sweet Potato Chews',price:90,desc:'Dehydrated sweet potato — chewy, fibrous and naturally sweet.',img:'images/sweet-potato-chews.jpeg',tag:'treat',customize:true},
+  {key:'chickenjerky',name:'Chicken Banana Jerky',price:120,desc:'Slow-dehydrated chicken + banana strips. No preservatives.',img:'images/chicken-banana-jerky.jpeg',tag:'treat',customize:true},
+  {key:'pupcake',name:'Berry Pupcake',price:130,desc:'Dog-friendly cupcake with blueberry, carrot and yogurt frosting.',img:'images/berry-pupcake.jpeg',tag:'treat',customize:true},
+  {key:'puppypatty',name:'Pup Patty Meal',price:180,desc:'Boiled chicken with sweet potato mash. No seasoning, pure protein.',img:'images/pup-patty.jpeg',tag:'meal',customize:true},
+  {key:'beefbowl',name:'Minced Beef Bowl',price:220,desc:'Lean minced beef with sweet potato and pumpkin.',img:'images/minced-beef-bowl.jpeg',tag:'meal',customize:true},
+  {key:'veggiebowl',name:'Veggie Pup Bowl',price:150,desc:'Steamed carrots, peas and brown rice. Plant-based goodness.',img:'images/veggie-pup-bowl.jpeg',tag:'meal,veg',customize:true},
+  {key:'muttonbowl',name:'Mutton & Rice Bowl',price:250,desc:'Slow-cooked mutton with brown rice and bone broth.',img:'images/mutton-rice-bowl.jpeg',tag:'meal',customize:true},
+  {key:'paneerbowl',name:'Paneer Pumpkin Bowl',price:160,desc:'Unsalted paneer cubes with steamed pumpkin and spinach.',img:'images/paneer-pumpkin-bowl.jpeg',tag:'meal,veg',customize:true},
+  {key:'herbwater',name:'Herb Infused Water Bowl',price:50,desc:'Fresh water with dog-safe chamomile and mint.',img:'images/herb-infused-water.jpeg',tag:'drink,veg',customize:true},
+  {key:'coconutbroth',name:'Coconut Turmeric Broth',price:70,desc:'Dog-safe coconut milk with turmeric and ginger.',img:'images/coconut-turmeric-broth.jpeg',tag:'drink',customize:true},
+  {key:'tunabites',name:'Tuna Banana Bites',price:110,desc:'Baked tuna and mashed banana bites. Omega-3 rich.',img:'images/tuna-banana-bites.jpeg',tag:'treat',customize:true},
+];
+
+const dietLabelMap = { veg:'🌿 Veg', vegan:'🌱 Vegan', nonveg:'🍗 Non-Veg' };
+const dietCls      = { veg:'', vegan:'vegan-tag', nonveg:'nonveg-tag' };
+let unavailableItems = [];
+
+// ── WISHLIST HELPERS ──────────────────────────────────────────────────────────
+function getWKey() {
+  const u = getUser();
+  return u ? 'pbWish_' + u.email : null;
+}
+function getWish() {
+  const k = getWKey(); if (!k) return [];
+  try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch(e) { return []; }
+}
+function saveWish(w) {
+  const k = getWKey(); if (!k) return;
+  localStorage.setItem(k, JSON.stringify(w));
+}
+function isWished(key) { return getWish().some(i => i.key === key); }
+function toggleWish(item) {
+  const k = getWKey();
+  if (!k) { showWishPill('🔒 Sign in to save items to your wishlist'); return false; }
+  const w = getWish();
+  const idx = w.findIndex(i => i.key === item.key);
+  if (idx >= 0) { w.splice(idx, 1); saveWish(w); return false; }
+  else { w.push(item); saveWish(w); return true; }
+}
+function showWishPill(msg, link) {
+  const el = document.getElementById('wishPill');
+  el.innerHTML = link
+    ? msg + ' <a href="' + link + '" class="wish-pill-link">View →</a>'
+    : msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2500);
+}
+function refreshHearts() {
+  document.querySelectorAll('.wish-btn[data-wkey]').forEach(btn => {
+    const saved = isWished(btn.dataset.wkey);
+    btn.textContent = saved ? '❤️' : '🤍';
+    btn.classList.toggle('saved', saved);
+    btn.title = saved ? 'Remove from wishlist' : 'Save to wishlist';
+  });
+}
+
+// ── AVAILABILITY ──────────────────────────────────────────────────────────────
+async function loadAvailability() {
+  try {
+    const resp = await fetch(getApiBase() + 'menu.php?action=get');
+    const res  = await resp.json();
+    if (res.success) unavailableItems = res.unavailable || [];
+  } catch(e) { unavailableItems = []; }
+  renderAllMenus();
+  updateCartBar();
+}
+
+// ── RENDER CARD ───────────────────────────────────────────────────────────────
+function renderCard(item, isDog) {
+  const isOut = unavailableItems.includes(item.key);
+  const cat   = isDog ? 'dog' : 'human';
+  const wishItem = { key: item.key, name: item.name, price: item.price, cat, tag: isDog ? item.tag : item.tag, img: item.img };
+  const saved    = isWished(item.key);
+
+  const btns = isOut
+    ? `<span style="display:inline-block;background:#f5c6c6;color:#c0392b;font-size:.78rem;font-weight:800;padding:.35rem .9rem;border-radius:20px;letter-spacing:.3px">🚫 Unavailable</span>`
+    : `<button class="mcard-btn" onclick="addToCart('${item.name}',${item.price})">Quick Add</button><button class="mcard-customize" onclick="openCustomize('${item.key}')">✏️ Customize</button>`;
+  const diet = isDog ? '' : `<span class="mcard-tag ${dietCls[item.diet] || ''}">${dietLabelMap[item.diet] || ''}</span>`;
+
+  return `<div class="mcard${isOut ? ' mcard-out' : ''}" data-tag="${item.tag}" data-diet="${item.diet || ''}">
+    <button class="wish-btn ${saved?'saved':''}" data-wkey="${item.key}" title="${saved?'Remove from wishlist':'Save to wishlist'}"
+      onclick="handleWishClick(this, ${JSON.stringify(wishItem).replace(/"/g,'&quot;')})">${saved?'❤️':'🤍'}</button>
+    <div class="mcard-img" style="${isOut ? 'filter:grayscale(0.7);opacity:0.65' : ''}"><img src="${item.img}" alt="${item.name}" loading="lazy"></div>
+    <div class="mcard-body">
+      <div class="mcard-name">${item.name}${isOut ? ' <span style="font-size:.72rem;color:#c0392b;font-weight:700;background:#fff0f0;padding:.15rem .5rem;border-radius:8px;margin-left:.3rem">Sold Out</span>' : ''}</div>
+      <p class="mcard-desc">${item.desc}</p>
+      <div class="mcard-foot">
+        <span class="mcard-price" style="${isOut ? 'text-decoration:line-through;color:#bbb' : ''}">₹${item.price}</span>
+        ${diet}
+        <span class="mcard-tag">${item.tag.split(',')[0]}</span>
+        ${btns}
+      </div>
+    </div>
+  </div>`;
+}
+
+function handleWishClick(btn, item) {
+  const saved = toggleWish(item);
+  btn.textContent = saved ? '❤️' : '🤍';
+  btn.classList.toggle('saved', saved);
+  btn.title = saved ? 'Remove from wishlist' : 'Save to wishlist';
+  if (saved) {
+    btn.style.transform = 'scale(1.4)';
+    setTimeout(() => btn.style.transform = '', 300);
+    showWishPill('❤️ Saved to wishlist!', 'wishlist.html');
+  } else {
+    showWishPill('💔 Removed from wishlist');
+  }
+}
+
+function renderAllMenus() {
+  document.getElementById('humanGrid').innerHTML = humanItems.map(i => renderCard(i, false)).join('');
+  document.getElementById('dogGrid').innerHTML   = dogItems.map(i => renderCard(i, true)).join('');
+}
+
+loadAvailability();
+setInterval(loadAvailability, 30000);
+
+// ── MENU SWITCH & FILTERS ─────────────────────────────────────────────────────
+let currentMenu = 'human';
+function switchMenu(m) {
+  currentMenu = m;
+  document.getElementById('btnHuman').classList.toggle('on', m === 'human');
+  document.getElementById('btnDog').classList.toggle('on', m === 'dog');
+  document.getElementById('humanTabsWrap').style.display  = m === 'human' ? 'block' : 'none';
+  document.getElementById('dogTabsWrap').style.display    = m === 'dog'   ? 'block' : 'none';
+  document.getElementById('humanMenu').style.display      = m === 'human' ? 'block' : 'none';
+  document.getElementById('dogMenuSec').style.display     = m === 'dog'   ? 'block' : 'none';
+}
+function filterHuman(cat, btn) {
+  document.querySelectorAll('#humanTabsWrap .mt').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('#humanGrid .mcard').forEach(c => {
+    const t = c.dataset.tag.toLowerCase(), d = c.dataset.diet;
+    const show = cat==='all' || (cat==='coffee' && t==='coffee') || (cat==='noncoffe' && t==='non-coffee') || (cat==='food' && t==='food') || (cat==='veg' && (d==='veg'||d==='vegan')) || (cat==='vegan' && d==='vegan');
+    c.style.display = show ? '' : 'none';
+  });
+}
+function filterDog(cat, btn) {
+  document.querySelectorAll('#dogTabsWrap .mt').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('#dogGrid .mcard').forEach(c => {
+    c.style.display = (cat==='all' || c.dataset.tag.includes(cat)) ? '' : 'none';
+  });
+}
+</script>
+</body></html>

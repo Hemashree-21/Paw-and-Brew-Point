@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Reviews — Paw and Brew Point</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="nav"></div>
+<div style="padding-top:65px">
+<div class="menu-hero">
+  <span class="sec-lbl">What Our Guests Say</span>
+  <h2 class="sec-title" style="margin:.4rem 0">Customer Reviews ⭐</h2>
+  <p style="color:var(--muted);font-size:1rem;font-weight:600">Real stories from our paw-some community</p>
+</div>
+<section class="sec">
+<div class="con">
+  <div class="rev-stats">
+    <div style="text-align:center"><div class="rs-num">4.9</div><div style="color:var(--b5);font-size:1.3rem">★★★★★</div><div class="rs-lbl">Avg Rating</div></div>
+    <div style="text-align:center"><div class="rs-num" id="revCount">6</div><div class="rs-lbl">Total Reviews</div></div>
+    <div style="text-align:center"><div class="rs-num">120+</div><div class="rs-lbl">Dogs Rescued</div></div>
+    <div style="text-align:center"><div class="rs-num">100%</div><div class="rs-lbl">Recommend</div></div>
+  </div>
+  <div class="rev-grid" id="revGrid">
+    <div class="rev-card reveal"><div class="rev-q">"</div><div class="rev-stars">★★★★★</div><p class="rev-txt">Amazing place! Loved the concept of coffee with a cause. The dogs are so friendly and well-cared for. We come every weekend now!</p><div class="rev-user"><div class="rev-av">🐶</div><div><div class="rev-name">Priya Sharma</div><div class="rev-role">Regular Visitor · Verified ✓</div></div></div></div>
+    <div class="rev-card reveal"><div class="rev-q">"</div><div class="rev-stars">★★★★☆</div><p class="rev-txt">Great ambience and beautiful rescue initiative. My dog loved the free pup cup! The board games were a nice touch too.</p><div class="rev-user"><div class="rev-av">☕</div><div><div class="rev-name">Rahul Mehta</div><div class="rev-role">Dog Dad · Verified ✓</div></div></div></div>
+    <div class="rev-card reveal"><div class="rev-q">"</div><div class="rev-stars">★★★★★</div><p class="rev-txt">Best pet-friendly café in Bengaluru. We adopted Bruno here — the process was simple and heartwarming. Can't recommend enough!</p><div class="rev-user"><div class="rev-av">🐾</div><div><div class="rev-name">Ananya Iyer</div><div class="rev-role">Adopted Bruno Here · Verified ✓</div></div></div></div>
+    <div class="rev-card reveal"><div class="rev-q">"</div><div class="rev-stars">★★★★★</div><p class="rev-txt">The oat milk latte is genuinely the best I've had. But more importantly, knowing my money supports rescue dogs makes every sip better.</p><div class="rev-user"><div class="rev-av">🌟</div><div><div class="rev-name">Vikram Nair</div><div class="rev-role">Coffee Enthusiast · Verified ✓</div></div></div></div>
+    <div class="rev-card reveal"><div class="rev-q">"</div><div class="rev-stars">★★★★★</div><p class="rev-txt">Celebrated my dog Max's birthday here. The berry pupcake was a huge hit! Staff are incredible and so caring with all the animals.</p><div class="rev-user"><div class="rev-av">🎂</div><div><div class="rev-name">Divya Krishnan</div><div class="rev-role">Dog Mom · Verified ✓</div></div></div></div>
+    <div class="rev-card reveal"><div class="rev-q">"</div><div class="rev-stars">★★★★☆</div><p class="rev-txt">Wonderful initiative! Played Chess and Jenga with friends while our dogs relaxed. The rescue mission here is truly inspiring.</p><div class="rev-user"><div class="rev-av">🎲</div><div><div class="rev-name">Arjun Reddy</div><div class="rev-role">Board Game Fan · Verified ✓</div></div></div></div>
+  </div>
+
+  <!-- WRITE A REVIEW -->
+  <div class="rev-form-card reveal">
+    <h3>✍️ Write a Review</h3>
+    <p style="font-size:.9rem;color:var(--muted);margin-bottom:1rem;font-weight:500">Share your experience with the community!</p>
+    <div id="revLoginWarn" style="display:none" class="rev-login-notice">🔐 Please <a href="login.html">sign in</a> to submit a review.</div>
+    <div id="revFormBody">
+      <div class="fg"><label>Your Rating</label>
+        <div class="star-row" id="starRow">
+          <button class="star-btn" onclick="rateStar(1)">★</button>
+          <button class="star-btn" onclick="rateStar(2)">★</button>
+          <button class="star-btn" onclick="rateStar(3)">★</button>
+          <button class="star-btn" onclick="rateStar(4)">★</button>
+          <button class="star-btn" onclick="rateStar(5)">★</button>
+        </div>
+      </div>
+      <div class="fg"><label>Your Name</label><input id="revName" type="text" placeholder="Your name"></div>
+      <div class="fg"><label>Your Review</label><textarea id="revText" rows="4" placeholder="Tell us about your experience at Paw and Brew Point..." style="width:100%;padding:.78rem;background:var(--b1);border:2px solid var(--b3);border-radius:11px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.94rem;color:var(--text);outline:none;resize:vertical"></textarea></div>
+      <button class="btn-full" onclick="submitReview()">Submit Review ⭐</button>
+    </div>
+  </div>
+</div>
+</section>
+</div>
+<div id="footer"></div>
+<div id="toast" class="toast"></div>
+<script src="shared.js"></script>
+<script>
+document.getElementById('nav').innerHTML=buildNav('reviews.html');
+document.getElementById('footer').innerHTML=buildFooter();
+let selRating=0;
+const u=getUser();
+if(!u)document.getElementById('revLoginWarn').style.display='block';
+
+function rateStar(n){
+  selRating=n;
+  document.querySelectorAll('.star-btn').forEach((b,i)=>b.classList.toggle('on',i<n));
+}
+function setE(el,msg){el.classList.add('err');let s=el.parentNode.querySelector('.field-err');if(!s){s=document.createElement('span');s.className='field-err';el.parentNode.appendChild(s);}s.textContent=msg;}
+function clrE(el){el.classList.remove('err');const s=el.parentNode.querySelector('.field-err');if(s)s.remove();}
+
+async function submitReview(){
+  if(!getUser()){showToast('🔐 Please sign in to submit a review');window.location.href='login.html';return;}
+  const nm=document.getElementById('revName'),tx=document.getElementById('revText');
+  [nm,tx].forEach(clrE);let ok=true;
+  if(!selRating){showToast('Please select a star rating');return;}
+  if(!nm.value.trim()){setE(nm,'Name required');ok=false;}
+  if(tx.value.trim().length<10){setE(tx,'Please write at least 10 characters');ok=false;}
+  if(!ok)return;
+  const btn=document.querySelector('[onclick="submitReview()"]');
+  if(btn){btn.disabled=true;btn.textContent='Submitting...';}
+  try{
+    const data=await pbFetch('reviews.php',{
+      action:'submit',
+      name:nm.value.trim(),
+      review:tx.value.trim(),
+      rating:selRating
+    });
+    if(btn){btn.disabled=false;btn.textContent='Submit Review ⭐';}
+    if(!data.success){showToast('❌ '+(data.message||'Error. Try again.'));return;}
+    const stars='★'.repeat(selRating)+'☆'.repeat(5-selRating);
+    const card=`<div class="rev-card" style="border:2px solid var(--b5)"><div class="rev-q">"</div><div class="rev-stars">${stars}</div><p class="rev-txt">${tx.value.trim()}</p><div class="rev-user"><div class="rev-av">🌟</div><div><div class="rev-name">${nm.value.trim()}</div><div class="rev-role">New Review · Just now</div></div></div></div>`;
+    document.getElementById('revGrid').insertAdjacentHTML('afterbegin',card);
+    const cnt=document.getElementById('revCount');if(cnt)cnt.textContent=parseInt(cnt.textContent||0)+1;
+    document.getElementById('revFormBody').innerHTML=`<div style="text-align:center;padding:2rem 0"><div style="font-size:3rem">⭐</div><h4 style="font-family:'Playfair Display',serif;color:var(--b7);margin:.5rem 0">Thank you for your review!</h4><p style="color:var(--muted)">Your feedback helps our community grow 🐾</p></div>`;
+    showToast('✅ Review submitted! Thank you 🐾');
+  }catch(e){
+    if(btn){btn.disabled=false;btn.textContent='Submit Review ⭐';}
+    showToast('❌ Server error. Please try again.');
+    console.error(e);
+  }
+}
+</script>
+</body></html>

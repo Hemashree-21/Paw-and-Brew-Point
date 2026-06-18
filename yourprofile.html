@@ -1,0 +1,521 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>My Profile — Paw and Brew Point</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.reminder-banner{background:linear-gradient(135deg,#e8f5e9,#f1f8e9);border:2px solid #a5d6a7;border-radius:16px;padding:1.2rem 1.5rem;margin-bottom:1.4rem;display:flex;gap:1rem;align-items:center;cursor:pointer;transition:all .2s;}
+.reminder-banner:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(39,174,96,.15);}
+.reminder-icon{font-size:2rem;flex-shrink:0;}
+.reminder-title{font-weight:800;color:#1b5e20;font-size:.95rem;}
+.reminder-sub{font-size:.8rem;color:#388e3c;margin-top:.2rem;}
+.reminder-time{font-size:.75rem;color:#558b2f;margin-top:.1rem;font-weight:700;}
+.dog-edit-btn{background:none;border:2px solid var(--b3);border-radius:10px;padding:.35rem .9rem;font-family:'Plus Jakarta Sans',sans-serif;font-size:.8rem;font-weight:700;color:var(--b6);cursor:pointer;transition:all .2s;margin-top:.5rem;}
+.dog-edit-btn:hover{background:var(--b2);}
+.dog-edit-form{background:var(--b1);border-radius:14px;padding:1rem;margin-top:.8rem;border:2px solid var(--b3);display:none;}
+.dog-edit-form.show{display:block;}
+.feedback-popup{position:fixed;bottom:2rem;right:1.5rem;z-index:9999;background:#fff;border-radius:20px;padding:1.5rem;box-shadow:0 12px 40px rgba(46,22,0,.2);border:2px solid var(--b4);max-width:320px;width:calc(100vw - 3rem);animation:slideUpModal .35s ease;}
+.fb-close{position:absolute;top:.7rem;right:.8rem;background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--muted);}
+.fb-stars{display:flex;gap:.3rem;margin:.6rem 0;}
+.fb-star{font-size:1.8rem;cursor:pointer;transition:transform .15s;line-height:1;}
+.fb-star:hover,.fb-star.on{transform:scale(1.15);}
+.fb-tags{display:flex;gap:.4rem;flex-wrap:wrap;margin:.6rem 0;}
+.fb-tag{padding:.3rem .8rem;border:2px solid var(--b3);border-radius:20px;font-size:.75rem;font-weight:700;color:var(--muted);cursor:pointer;transition:all .15s;}
+.fb-tag.on{background:var(--b6);color:#fff;border-color:var(--b6);}
+.res-upcoming-item{display:flex;align-items:center;gap:.8rem;padding:.9rem 0;border-bottom:1px solid var(--b2);}
+.res-date-chip{background:var(--b6);color:#fff;border-radius:10px;padding:.4rem .7rem;text-align:center;min-width:48px;flex-shrink:0;}
+.res-date-chip .day{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;line-height:1;}
+.res-date-chip .mon{font-size:.65rem;font-weight:800;text-transform:uppercase;opacity:.85;}
+.res-past .res-date-chip{background:#bbb;}
+</style>
+</head><body>
+<div id="nav"></div>
+<div style="padding-top:65px">
+
+<div id="notLoggedIn" style="display:none;min-height:80vh;align-items:center;justify-content:center;flex-direction:column;gap:1rem;padding:6rem 2rem;text-align:center">
+  <div style="font-size:4rem">🔐</div>
+  <h2 style="font-family:'Playfair Display',serif;font-size:2rem;color:var(--b8)">Sign In to View Profile</h2>
+  <p style="color:var(--muted)">Create an account or sign in to track your orders, earn Brew Points, and access exclusive perks.</p>
+  <div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:center">
+    <a class="btn-p" href="login.html">Sign In</a>
+    <a class="btn-sec" href="joinus.html">Join Us Free</a>
+  </div>
+</div>
+
+<div id="dashboard" style="display:none">
+  <div class="dash-body">
+    <div class="dash-welcome">
+      <h2 id="dashGreet">Welcome back!</h2>
+      <p id="dashSub">Member since · Brew Points balance below</p>
+    </div>
+
+    <div id="reservationReminder"></div>
+
+    <div class="dash-cards">
+      <div class="dc"><div class="dc-icon">🌟</div><div class="dc-val" id="dcPts">0</div><div class="dc-lbl">Brew Points</div></div>
+      <div class="dc"><div class="dc-icon">🛒</div><div class="dc-val" id="dcOrders">0</div><div class="dc-lbl">Total Orders</div></div>
+      <div class="dc"><div class="dc-icon">🏅</div><div class="dc-val" id="dcTier">Bronze</div><div class="dc-lbl">Your Tier</div></div>
+      <div class="dc"><div class="dc-icon">🐾</div><div class="dc-val" id="dcDog">🐶</div><div class="dc-lbl">Your Dog</div></div>
+    </div>
+
+    <div class="dash-2col">
+      <div class="dash-box">
+        <h3>📋 Order History</h3>
+        <div id="orderHistoryWrap"><p style="color:var(--muted);font-size:.9rem">Loading…</p></div>
+      </div>
+      <div class="dash-box" style="margin-top:1.4rem">
+        <h3>🐾 Donation History</h3>
+        <div id="donationHistoryWrap"><p style="color:var(--muted);font-size:.9rem">Loading…</p></div>
+      </div>
+
+      <!-- Reservations — shows ALL (upcoming + past) -->
+      <div class="dash-box" style="margin-top:1.4rem">
+        <h3>📅 My Reservations</h3>
+        <div id="upcomingResWrap"><p style="color:var(--muted);font-size:.9rem">Loading…</p></div>
+      </div>
+
+      <div>
+        <div class="dash-box" style="margin-bottom:1.4rem">
+          <div class="pet-prof">
+            <div class="pp-em">🐶</div>
+            <div class="pp-name" id="dogName">Your Pup</div>
+            <div class="pp-breed" id="dogBreed">Wonderful Dog</div>
+            <div class="pp-tags">
+              <span class="pp-tag">🆓 Free Pup Cup</span>
+              <span class="pp-tag">🍽️ Custom Menu</span>
+              <span class="pp-tag">❤️ Rescue Fam</span>
+            </div>
+            <button class="dog-edit-btn" onclick="toggleDogEdit()">✏️ Edit Dog Profile</button>
+            <div class="dog-edit-form" id="dogEditForm">
+              <div class="ai" style="margin-bottom:.6rem"><label style="font-size:.78rem">Dog's Name</label><input id="editDogName" type="text" placeholder="Bruno"></div>
+              <div class="ai" style="margin-bottom:.6rem"><label style="font-size:.78rem">Dog's Breed</label><input id="editDogBreed" type="text" placeholder="Golden Retriever, Indie..."></div>
+              <button style="width:100%;padding:.6rem;background:var(--b7);color:#fff;border:none;border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer;" onclick="saveDogProfile()">Save Dog Profile 🐾</button>
+            </div>
+          </div>
+          <h3>🌟 Brew Points</h3>
+          <div style="display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);font-weight:600;margin-bottom:.3rem">
+            <span id="ptsLabel">0 pts</span><span id="ptsNext">Next reward at 500 pts</span>
+          </div>
+          <div class="loyalty-bar"><div class="loyalty-fill" id="loyaltyFill"></div></div>
+          <div id="couponBox"></div>
+        </div>
+        <div class="dash-box">
+          <h3>📊 How to Earn Points</h3>
+          <div class="pts-reason-box">
+            <h4>Ways to Earn 🌟</h4>
+            <div class="pts-reason-row"><span class="pts-reason-icon">🛒</span><span class="pts-reason-txt">Every order</span><span class="pts-reason-val">1pt / ₹1</span></div>
+            <div class="pts-reason-row"><span class="pts-reason-icon">⭐</span><span class="pts-reason-txt">Write a review</span><span class="pts-reason-val">+50 pts</span></div>
+            <div class="pts-reason-row"><span class="pts-reason-icon">🎟️</span><span class="pts-reason-txt">Every 5 orders</span><span class="pts-reason-val">1 coupon</span></div>
+            <div class="pts-reason-row"><span class="pts-reason-icon">🐾</span><span class="pts-reason-txt">Adopt a dog</span><span class="pts-reason-val">+500 pts</span></div>
+            <div class="pts-reason-row"><span class="pts-reason-icon">💬</span><span class="pts-reason-txt">Quick feedback</span><span class="pts-reason-val">+10 pts</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-box" style="margin-top:1.4rem">
+      <h3>🏅 Your Loyalty Journey</h3>
+      <p style="font-size:.88rem;color:var(--muted);font-weight:500;margin-bottom:1.4rem">The more you visit, the more you unlock!</p>
+      <div class="rewards-grid">
+        <div class="reward-card" id="tier_bronze"><div class="reward-em">🥉</div><div class="reward-name">Bronze Paw</div><div class="reward-pts">0 – 499 pts</div><div class="reward-disc">Welcome member · Free Pup Cup every 24hrs</div><div id="tier_bronze_badge"></div></div>
+        <div class="reward-card" id="tier_silver"><div class="reward-em">🥈</div><div class="reward-name">Silver Paw</div><div class="reward-pts">500 – 999 pts</div><div class="reward-disc">Priority seating · <strong>5% off</strong> on all orders</div><div id="tier_silver_badge"></div></div>
+        <div class="reward-card" id="tier_gold"><div class="reward-em">🥇</div><div class="reward-name">Gold Paw</div><div class="reward-pts">1000 – 1999 pts</div><div class="reward-disc"><strong>10% off</strong> all orders · Free dog treat monthly</div><div id="tier_gold_badge"></div></div>
+        <div class="reward-card" id="tier_platinum"><div class="reward-em">💎</div><div class="reward-name">Platinum Paw</div><div class="reward-pts">2000+ pts</div><div class="reward-disc"><strong>15% off</strong> · Birthday cake for your dog · VIP table</div><div id="tier_platinum_badge"></div></div>
+      </div>
+      <div id="tierStatusBanner" style="margin-top:1.2rem;background:linear-gradient(135deg,var(--b2),var(--b3));border-radius:14px;padding:1.1rem 1.4rem;border-left:5px solid var(--b5);font-size:.92rem;color:var(--b7);font-weight:600"></div>
+      <p style="margin-top:1rem;font-size:.8rem;color:var(--muted);font-weight:500">🏅 Tier discounts are <strong>automatically applied</strong> at checkout. Silver: 5% · Gold: 10% · Platinum: 15%</p>
+    </div>
+
+    <div style="text-align:center;margin:2rem 0">
+      <a class="btn-p" href="menu.html">☕ Order Now</a>&nbsp;&nbsp;
+      <button class="btn-sec" onclick="logout()">Sign Out</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<div id="feedbackPopup" style="display:none" class="feedback-popup">
+  <button class="fb-close" onclick="dismissFeedback()">✕</button>
+  <div style="font-weight:800;color:var(--b8);font-size:1rem;margin-bottom:.2rem">How was your visit? 🐾</div>
+  <div style="font-size:.8rem;color:var(--muted);margin-bottom:.5rem">Quick feedback earns you <strong>+10 Brew Points!</strong></div>
+  <div class="fb-stars" id="fbStars">
+    <span class="fb-star" onclick="fbRate(1)">★</span><span class="fb-star" onclick="fbRate(2)">★</span>
+    <span class="fb-star" onclick="fbRate(3)">★</span><span class="fb-star" onclick="fbRate(4)">★</span>
+    <span class="fb-star" onclick="fbRate(5)">★</span>
+  </div>
+  <div class="fb-tags" id="fbTags">
+    <span class="fb-tag" onclick="toggleFbTag(this)">☕ Great Coffee</span>
+    <span class="fb-tag" onclick="toggleFbTag(this)">🐶 Loved the Dogs</span>
+    <span class="fb-tag" onclick="toggleFbTag(this)">🍽️ Tasty Food</span>
+    <span class="fb-tag" onclick="toggleFbTag(this)">🎲 Fun Games</span>
+    <span class="fb-tag" onclick="toggleFbTag(this)">😊 Friendly Staff</span>
+    <span class="fb-tag" onclick="toggleFbTag(this)">🐾 Visited Again</span>
+  </div>
+  <input id="fbText" type="text" placeholder="Anything else? (optional)" style="width:100%;padding:.6rem .8rem;border:2px solid var(--b3);border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.85rem;box-sizing:border-box;margin-bottom:.7rem;outline:none">
+  <button id="fbSubmitBtn" onclick="submitFeedback()" style="width:100%;padding:.7rem;background:linear-gradient(135deg,#4e2e10,#2e1600);color:#fff;border:none;border-radius:12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;">Submit & Earn +10 pts 🌟</button>
+</div>
+
+<div id="footer"></div>
+<div id="toast" class="toast"></div>
+<script src="shared.js"></script>
+<script>
+document.getElementById('nav').innerHTML = buildNav('yourprofile.html');
+document.getElementById('footer').innerHTML = buildFooter();
+
+function toggleDogEdit() {
+  const f = document.getElementById('dogEditForm');
+  f.classList.toggle('show');
+  if (f.classList.contains('show')) {
+    const u = getUser();
+    document.getElementById('editDogName').value = u?.dogName || '';
+    document.getElementById('editDogBreed').value = u?.dogBreed || '';
+  }
+}
+function saveDogProfile() {
+  const name = document.getElementById('editDogName').value.trim();
+  const breed = document.getElementById('editDogBreed').value.trim();
+  if (!name) { showToast("Please enter your dog's name"); return; }
+  saveUser({ dogName: name, dogBreed: breed || 'Wonderful Dog' });
+  document.getElementById('dogName').textContent = name;
+  document.getElementById('dogBreed').textContent = breed || 'Wonderful Dog';
+  document.getElementById('dcDog').textContent = name[0].toUpperCase() + '🐾';
+  document.getElementById('dogEditForm').classList.remove('show');
+  showToast('🐾 Dog profile updated! Woof!');
+}
+
+let fbRating = 0;
+function fbRate(n) {
+  fbRating = n;
+  document.querySelectorAll('.fb-star').forEach((s,i) => s.classList.toggle('on', i < n));
+}
+function toggleFbTag(el) { el.classList.toggle('on'); }
+function dismissFeedback() {
+  document.getElementById('feedbackPopup').style.display = 'none';
+  const u = getUser();
+  if (u) localStorage.setItem('pbFbDismiss_' + u.email, Date.now());
+}
+async function submitFeedback() {
+  if (!fbRating) { showToast('Please tap a star rating first!'); return; }
+  const tags = [...document.querySelectorAll('.fb-tag.on')].map(t => t.textContent.trim());
+  const text = document.getElementById('fbText').value.trim();
+  const btn = document.getElementById('fbSubmitBtn');
+  btn.disabled = true; btn.textContent = 'Submitting…';
+  try {
+    const res = await pbFetch('track.php', { action: 'post_feedback', rating: fbRating, feedback: text, tags });
+    if (res.success) {
+      document.getElementById('feedbackPopup').innerHTML = `<div style="text-align:center;padding:1rem 0"><div style="font-size:2.5rem;margin-bottom:.4rem">🌟</div><div style="font-weight:800;color:var(--b7);margin-bottom:.3rem">Thanks for the feedback!</div><div style="font-size:.85rem;color:var(--b5);font-weight:700">+10 Brew Points added! 🎉</div></div>`;
+      const u = getUser();
+      if (u) { u.totalPts = (u.totalPts||0) + 10; saveUser(u); if(document.getElementById('dcPts')) document.getElementById('dcPts').textContent = u.totalPts.toLocaleString(); }
+      setTimeout(dismissFeedback, 2500);
+    } else { btn.disabled = false; btn.textContent = 'Submit & Earn +10 pts 🌟'; showToast('❌ ' + (res.message || 'Error.')); }
+  } catch(e) { btn.disabled = false; btn.textContent = 'Submit & Earn +10 pts 🌟'; showToast('❌ Server error.'); }
+}
+function checkShowFeedback(orders) {
+  const u = getUser();
+  if (!u || !orders || !orders.length) return;
+  const fbKey = 'pbFbDismiss_' + u.email;
+  const lastDismiss = parseInt(localStorage.getItem(fbKey) || '0');
+  if (Date.now() - lastDismiss < 6 * 60 * 60 * 1000) return;
+  const lastOrder = orders[0];
+  if (!lastOrder?.created_at) return;
+  const elapsed = Date.now() - new Date(lastOrder.created_at).getTime();
+  if (elapsed < 3 * 60 * 60 * 1000) {
+    setTimeout(() => { document.getElementById('feedbackPopup').style.display = 'block'; }, 2500);
+  }
+}
+
+// ── Load ALL reservations (upcoming + past) ───────────────────────────────────
+// Reads from your actual DB columns: res_date, res_time, num_people, num_dogs
+async function loadUpcomingReservations() {
+  const wrap = document.getElementById('upcomingResWrap');
+  try {
+    const u2 = getUser();
+    if (!u2) { wrap.innerHTML = '<p style="color:var(--muted);font-size:.9rem">Sign in to see reservations.</p>'; return; }
+
+    const resUrl = (function(){
+      const p = window.location.pathname;
+      const base = p.substring(0, p.indexOf('/', 1) + 1) || '/';
+      return base + 'api/reservations.php';
+    })();
+
+    const resp = await fetch(resUrl, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        action:    'my_reservations',
+        token:     u2.token     || '',
+        userId:    u2.userId    || u2.id   || 0,
+        userEmail: u2.email     || '',
+        userName:  u2.userName  || ''
+      })
+    });
+    const res = await resp.json();
+
+    // Debug info in console — open browser DevTools → Console to see this
+    console.log('[Reservations] API response:', res);
+    console.log('[Reservations] debug:', res._debug);
+    console.log('[Reservations] columns:', res._cols);
+    console.log('[Reservations] rows:', res.reservations);
+
+    const all = res.reservations || [];
+
+    if (!res.success || all.length === 0) {
+      wrap.innerHTML = `
+        <p style="color:var(--muted);font-size:.9rem;font-weight:500">
+          No reservations found. <a href="reservation.html" style="color:var(--b5);font-weight:700">Book a table →</a>
+        </p>
+        <details style="margin-top:.5rem">
+          <summary style="font-size:.75rem;color:#aaa;cursor:pointer">Debug info (click to expand)</summary>
+          <pre style="font-size:.7rem;color:#999;overflow:auto;background:#f5f5f5;padding:.5rem;border-radius:6px;margin-top:.3rem">${JSON.stringify(res._debug||res,null,2)}</pre>
+        </details>`;
+      return;
+    }
+
+    // ── Read helper — checks YOUR DB columns first ──────────────────────────
+    const getDate  = r => r.res_date   || r.reservation_date || r.date   || '';
+    const getTime  = r => r.res_time   || r.reservation_time || r.time   || '';
+    const getGuest = r => parseInt(r.num_people ?? r.guest_count ?? r.guests ?? 2);
+    const getDog   = r => parseInt(r.num_dogs   ?? r.dog_count   ?? r.dogs   ?? 0);
+    const getNotes = r => r.notes || r.special_requests || '';
+
+    // Sort: upcoming first, then past
+    const now = new Date();
+    const upcoming = all.filter(r => {
+      const d = new Date(getDate(r) + 'T' + (getTime(r)||'12:00'));
+      return d >= now && r.status !== 'cancelled';
+    });
+    const past = all.filter(r => {
+      const d = new Date(getDate(r) + 'T' + (getTime(r)||'12:00'));
+      return d < now || r.status === 'cancelled';
+    });
+
+    const renderItem = (r, isPast) => {
+      const dateStr = getDate(r);
+      const timeStr = getTime(r);
+      const guests  = getGuest(r);
+      const dogs    = getDog(r);
+      const notes   = getNotes(r);
+
+      let day = '?', mon = '???';
+      if (dateStr) {
+        try {
+          const d = new Date(dateStr + 'T00:00:00');
+          day = d.getDate();
+          mon = d.toLocaleString('en-IN',{month:'short'}).toUpperCase();
+        } catch(e) {}
+      }
+
+      let timeDisplay = '';
+      if (timeStr) {
+        try { timeDisplay = new Date('2000-01-01T' + timeStr).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true}); }
+        catch(e) { timeDisplay = timeStr; }
+      }
+
+      let dateDisplay = dateStr;
+      try {
+        dateDisplay = new Date(dateStr + 'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+      } catch(e) {}
+
+      const diffMs = new Date((dateStr||'2000-01-01')+'T'+(timeStr||'12:00')) - new Date();
+      const diffHours = Math.floor(diffMs / (1000*60*60));
+      let urgency = '';
+      if (!isPast) {
+        urgency = diffHours < 2 ? '🔔 Soon!' : diffHours < 24 ? `⏰ In ${diffHours}h` : `📅 In ${Math.ceil(diffHours/24)}d`;
+      }
+
+      const ref = r.res_ref || ('RES-' + r.id);
+      const statusColor = r.status==='confirmed' ? '#1b5e20' : r.status==='cancelled' ? '#c0392b' : '#e65100';
+      const statusLabel = r.status==='confirmed' ? '✅ Confirmed' : r.status==='cancelled' ? '❌ Cancelled' : '⏳ Pending';
+
+      return `<div class="res-upcoming-item ${isPast?'res-past':''}">
+        <div class="res-date-chip">
+          <div class="day">${day}</div>
+          <div class="mon">${mon}</div>
+        </div>
+        <div style="flex:1">
+          <div style="font-weight:700;color:${isPast?'#999':'var(--b7)'};font-size:.92rem">${dateDisplay}${timeDisplay?' · '+timeDisplay:''}</div>
+          <div style="font-size:.8rem;color:var(--muted);margin-top:.15rem">
+            👥 <strong>${guests}</strong> guests · 🐶 <strong>${dogs}</strong> dogs
+          </div>
+          ${notes ? `<div style="font-size:.74rem;color:var(--muted);font-style:italic;margin-top:.1rem">"${notes}"</div>` : ''}
+          <div style="font-size:.72rem;font-weight:700;color:${statusColor};margin-top:.25rem">${statusLabel} · ${ref}</div>
+        </div>
+        ${urgency ? `<div style="font-size:.75rem;font-weight:700;color:var(--b5);white-space:nowrap">${urgency}</div>` : ''}
+      </div>`;
+    };
+
+    let html = '';
+    if (upcoming.length) {
+      html += `<div style="font-size:.72rem;font-weight:800;color:var(--b6);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.3rem">Upcoming</div>`;
+      html += upcoming.map(r => renderItem(r, false)).join('');
+    }
+    if (past.length) {
+      html += `<div style="font-size:.72rem;font-weight:800;color:#bbb;text-transform:uppercase;letter-spacing:.5px;margin:.8rem 0 .3rem">Past</div>`;
+      html += past.map(r => renderItem(r, true)).join('');
+    }
+    wrap.innerHTML = html;
+
+  } catch(e) {
+    console.error('[Reservations] error:', e);
+    wrap.innerHTML = `<p style="color:#c0392b;font-size:.9rem">Error loading reservations: ${e.message}</p>`;
+  }
+}
+
+// ── Reminder banner (only for reservations within 24h) ───────────────────────
+async function loadReminderBanner() {
+  try {
+    const res = await pbFetch('track.php', { action: 'upcoming_reservations' });
+    if (res.success && res.reservations && res.reservations.length) {
+      const next = res.reservations[0];
+      const dateVal = next.res_date || next.reservation_date || next.date || '';
+      const timeVal = next.res_time || next.reservation_time || next.time || '12:00';
+      const d = new Date(dateVal + 'T' + timeVal);
+      const diffMs = d - new Date();
+      const diffHours = Math.floor(diffMs / (1000*60*60));
+      if (diffMs > 0 && diffHours <= 24) {
+        const timeStr = d.toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+        const urgencyTxt = diffHours < 1 ? '🔔 Starting in under an hour!' : `⏰ In ${diffHours} hour${diffHours!==1?'s':''}`;
+        const guestCount = parseInt(next.num_people ?? next.guest_count ?? next.guests ?? 2);
+        const dogCount   = parseInt(next.num_dogs   ?? next.dog_count   ?? next.dogs   ?? 0);
+        document.getElementById('reservationReminder').innerHTML = `
+          <div class="reminder-banner" onclick="window.location.href='reservation.html'">
+            <div class="reminder-icon">📅</div>
+            <div>
+              <div class="reminder-title">You have a table reservation coming up!</div>
+              <div class="reminder-sub">${timeStr} · ${guestCount} guests · ${dogCount} dogs</div>
+              <div class="reminder-time">${urgencyTxt}</div>
+            </div>
+            <div style="margin-left:auto;color:var(--b5);font-size:1.2rem">→</div>
+          </div>`;
+      }
+    }
+  } catch(e) {}
+}
+
+async function updateDash() {
+  let u = getUser();
+  try {
+    const res = await pbFetch('auth.php', { action: 'me' });
+    if (res && res.success && res.data) { u = Object.assign({}, getUser() || {}, res.data); saveUser(u); }
+  } catch(e) { console.warn('Profile fetch error:', e); }
+
+  if (!u) {
+    document.getElementById('notLoggedIn').style.display = 'flex';
+    document.getElementById('dashboard').style.display = 'none';
+    return;
+  }
+
+  document.getElementById('notLoggedIn').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  document.getElementById('dashGreet').textContent = 'Welcome back, ' + cap(u.userName || 'Friend') + '! 🐾';
+  document.getElementById('dashSub').textContent = 'Member since ' + (u.joinedDate || '2025') + ' · ' + (u.email || '');
+  document.getElementById('dcPts').textContent = (u.totalPts || 0).toLocaleString();
+  document.getElementById('dcOrders').textContent = u.totalOrders || 0;
+
+  const pts = u.totalPts || 0;
+  const tierLabel = pts >= 2000 ? 'Platinum' : pts >= 1000 ? 'Gold' : pts >= 500 ? 'Silver' : 'Bronze';
+  document.getElementById('dcTier').textContent = tierLabel;
+  document.getElementById('dcDog').textContent = u.dogName ? u.dogName[0].toUpperCase() + '🐾' : '🐾';
+  document.getElementById('dogName').textContent = u.dogName || 'Your Pup';
+  document.getElementById('dogBreed').textContent = u.dogBreed || 'Wonderful Dog';
+  document.getElementById('ptsLabel').textContent = pts + ' pts';
+
+  let barPct = 0, nextMilestoneTxt = '';
+  if (pts < 500)        { barPct = (pts/500)*100;             nextMilestoneTxt = 'Next tier: Silver Paw at 500 pts'; }
+  else if (pts < 1000)  { barPct = ((pts-500)/500)*100;       nextMilestoneTxt = 'Next tier: Gold Paw at 1000 pts'; }
+  else if (pts < 2000)  { barPct = ((pts-1000)/1000)*100;     nextMilestoneTxt = 'Next tier: Platinum Paw at 2000 pts'; }
+  else                  { barPct = 100;                        nextMilestoneTxt = "You've reached the highest tier! 💎"; }
+  document.getElementById('ptsNext').textContent = nextMilestoneTxt;
+  setTimeout(() => { document.getElementById('loyaltyFill').style.width = Math.min(100, barPct) + '%'; }, 200);
+  document.getElementById('couponBox').innerHTML = `<p style="font-size:.82rem;color:var(--muted);margin-top:.5rem;font-weight:500">🌟 Every ₹1 you spend = 1 Brew Point. Show your profile at the counter to enjoy tier benefits!</p>`;
+
+  ['tier_bronze','tier_silver','tier_gold','tier_platinum'].forEach(t => {
+    const el = document.getElementById(t);
+    if (el) { el.style.opacity = '0.45'; el.style.border = '1.5px solid var(--b3)'; }
+    const badge = document.getElementById(t + '_badge'); if (badge) badge.innerHTML = '';
+  });
+  let activeId = 'tier_bronze', currentTier = 'Bronze Paw', nextTier = 'Silver Paw', ptsToNext = 500 - pts;
+  if (pts >= 2000)      { activeId='tier_platinum'; currentTier='Platinum Paw 💎'; nextTier=null; ptsToNext=0; }
+  else if (pts >= 1000) { activeId='tier_gold';     currentTier='Gold Paw 🥇';     nextTier='Platinum Paw'; ptsToNext=2000-pts; }
+  else if (pts >= 500)  { activeId='tier_silver';   currentTier='Silver Paw 🥈';   nextTier='Gold Paw';     ptsToNext=1000-pts; }
+  const activeEl = document.getElementById(activeId);
+  if (activeEl) { activeEl.style.opacity = '1'; activeEl.style.border = '2.5px solid var(--b5)'; activeEl.style.background = '#fff'; }
+  const discountMap = { tier_bronze:'', tier_silver:'5% off applied at checkout ✅', tier_gold:'10% off applied at checkout ✅', tier_platinum:'15% off applied at checkout ✅' };
+  const activeBadgeEl = document.getElementById(activeId + '_badge');
+  if (activeBadgeEl) {
+    const discTxt = discountMap[activeId];
+    activeBadgeEl.innerHTML = `<div style="margin-top:.6rem;display:inline-flex;align-items:center;gap:.4rem;background:${discTxt?'#e8f5e9':'linear-gradient(135deg,var(--b2),var(--b3))'};color:${discTxt?'#1b5e20':'var(--b7)'};border-radius:20px;padding:.3rem .85rem;font-size:.75rem;font-weight:800;letter-spacing:.4px;">${discTxt||'🐾 Your Current Tier'}</div>`;
+  }
+  const banner = document.getElementById('tierStatusBanner');
+  if (banner) banner.textContent = nextTier ? `🎉 You are ${currentTier}! Earn ${ptsToNext} more points to reach ${nextTier}.` : `👑 You are a Platinum Paw member — the highest tier! Thank you 🐾`;
+
+  // Order history
+  const oh = document.getElementById('orderHistoryWrap');
+  oh.innerHTML = '<p style="color:var(--muted);font-size:.9rem">Loading orders…</p>';
+  try {
+    const ordRes = await pbFetch('orders.php', { action: 'history' });
+    if (ordRes.success && ordRes.orders && ordRes.orders.length) {
+      oh.innerHTML = ordRes.orders.map(o => {
+        let itemsLabel = '';
+        try { const items = typeof o.items_json==='string'?JSON.parse(o.items_json):(o.items_json||[]); itemsLabel=items.map(i=>i.name+(i.qty>1?' ×'+i.qty:'')).join(', '); }
+        catch(e) { itemsLabel='Order'; }
+        const dateStr = o.created_at ? new Date(o.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '';
+        const pts2 = o.points_earned || 0;
+        const total = parseFloat(o.total||o.subtotal||0).toFixed(0);
+        const ref = o.order_ref || ('ORD-'+o.id);
+        return `<div class="ord-item" style="display:flex;align-items:flex-start;gap:.8rem;padding:.9rem 0;border-bottom:1px solid var(--b2)">
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:700;color:var(--b7)">${ref}</div>
+            <div style="font-size:.8rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px;margin-top:.15rem">${itemsLabel}</div>
+            <div style="font-size:.76rem;color:var(--muted);margin-top:.1rem">${dateStr}</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0">
+            <div style="font-weight:800;color:var(--b7)">₹${total}</div>
+            <div style="color:var(--b5);font-size:.77rem;font-weight:700">+${pts2} pts 🌟</div>
+            <a href="ordertrack.html?ref=${ref}" style="font-size:.82rem;background:linear-gradient(135deg,#1565c0,#1976d2);color:#fff;border-radius:8px;padding:.35rem .9rem;font-weight:800;display:inline-block;margin-top:.3rem;text-decoration:none;letter-spacing:.2px">Track Order →</a>
+          </div>
+        </div>`;
+      }).join('');
+      checkShowFeedback(ordRes.orders);
+    } else {
+      oh.innerHTML = '<p style="color:var(--muted);font-size:.9rem;font-weight:500">No orders yet. <a href="menu.html" style="color:var(--b5);font-weight:700">Browse menu →</a></p>';
+    }
+  } catch(e) {
+    oh.innerHTML = '<p style="color:var(--muted);font-size:.9rem;font-weight:500">No orders yet. <a href="menu.html" style="color:var(--b5);font-weight:700">Browse menu →</a></p>';
+  }
+
+  // Donation history
+  const dh = document.getElementById('donationHistoryWrap');
+  if (dh) {
+    dh.innerHTML = '<p style="color:var(--muted);font-size:.9rem">Loading donations…</p>';
+    try {
+      const donRes = await pbFetch('donations.php', { action: 'my_donations' });
+      if (donRes.success && donRes.donations && donRes.donations.length) {
+        dh.innerHTML = donRes.donations.map(d => {
+          const ref = d.donation_ref||d.ref||('DON-'+d.id);
+          const amt = parseFloat(d.amount||0).toFixed(0);
+          const dateStr = d.created_at ? new Date(d.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '';
+          const msg = d.message ? `<div style="font-size:.76rem;color:var(--muted);font-style:italic;margin-top:.1rem">"${d.message}"</div>` : '';
+          return `<div style="display:flex;align-items:flex-start;gap:.8rem;padding:.9rem 0;border-bottom:1px solid var(--b2)">
+            <div style="font-size:1.6rem">🐾</div>
+            <div style="flex:1"><div style="font-weight:700;color:var(--b7)">${ref}</div>
+            <div style="font-size:.8rem;color:var(--muted);margin-top:.1rem">${dateStr} · ${d.payment_method||'upi'}</div>${msg}</div>
+            <div style="text-align:right;flex-shrink:0"><div style="font-weight:800;color:#27ae60;font-size:1.05rem">₹${amt}</div>
+            <div style="font-size:.72rem;background:#e8f5e9;color:#1b5e20;border-radius:6px;padding:.1rem .45rem;font-weight:700;display:inline-block;margin-top:.15rem">donated ❤️</div></div>
+          </div>`;
+        }).join('');
+      } else {
+        dh.innerHTML = '<p style="color:var(--muted);font-size:.9rem;font-weight:500">No donations yet. <a href="donate.html" style="color:var(--b5);font-weight:700">Donate now 🐾</a></p>';
+      }
+    } catch(e) {
+      dh.innerHTML = '<p style="color:var(--muted);font-size:.9rem;font-weight:500">No donations yet. <a href="donate.html" style="color:var(--b5);font-weight:700">Donate now 🐾</a></p>';
+    }
+  }
+
+  loadUpcomingReservations();
+  loadReminderBanner();
+}
+
+updateDash();
+</script>
+</body></html>

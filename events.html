@@ -1,0 +1,344 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Events — Paw and Brew Point</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* ═══ HERO ═══════════════════════════════════════════════════════════════════ */
+.ev-hero{background:linear-gradient(135deg,#1a0800 0%,#3d1f00 55%,#2e1600 100%);padding:5rem 1.5rem 4rem;text-align:center;position:relative;overflow:hidden;}
+.ev-hero::after{content:'🎭';position:absolute;font-size:18rem;opacity:.04;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;}
+.ev-hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);border-radius:30px;padding:.45rem 1.3rem;font-size:.78rem;font-weight:800;color:#fdf0dc;letter-spacing:.8px;text-transform:uppercase;margin-bottom:1.2rem;backdrop-filter:blur(8px);}
+.ev-hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.4rem,5vw,3.8rem);font-weight:900;color:#fdf6ee;line-height:1.1;margin:.4rem 0;}
+.ev-hero p{color:rgba(255,240,220,.75);font-size:1rem;font-weight:600;max-width:540px;margin:.9rem auto 0;line-height:1.7;}
+
+/* ═══ FILTER BAR ═════════════════════════════════════════════════════════════ */
+.ev-con{max-width:1120px;margin:0 auto;padding:2.5rem 1.5rem 5rem;}
+.ev-filter{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:2.5rem;}
+.ef-btn{padding:.6rem 1.4rem;border-radius:30px;border:2.5px solid var(--b3);background:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:.84rem;font-weight:800;color:var(--muted);cursor:pointer;transition:all .2s;}
+.ef-btn:hover{border-color:var(--b5);color:var(--b7);}
+.ef-btn.on{background:var(--b7);color:#fff;border-color:var(--b7);}
+
+/* ═══ EVENT GRID ═════════════════════════════════════════════════════════════ */
+.ev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1.8rem;}
+
+/* ═══ BASE CARD ══════════════════════════════════════════════════════════════ */
+.ev-card{background:#fff;border-radius:22px;overflow:hidden;border:2px solid var(--b3);box-shadow:0 4px 20px rgba(46,22,0,.06);transition:all .3s cubic-bezier(.25,.46,.45,.94);display:flex;flex-direction:column;}
+.ev-card:hover{transform:translateY(-5px);box-shadow:0 20px 50px rgba(46,22,0,.14);border-color:var(--b5);}
+
+/* card top colour band */
+.ev-card-band{padding:1.6rem 1.5rem 1.3rem;position:relative;overflow:hidden;}
+.ev-card-band::after{content:attr(data-emoji);position:absolute;right:.5rem;top:-.5rem;font-size:5rem;opacity:.15;pointer-events:none;line-height:1;}
+.ev-date-row{display:flex;align-items:center;gap:.8rem;margin-bottom:.8rem;}
+.ev-date-box{background:rgba(255,255,255,.18);border-radius:12px;padding:.5rem .9rem;text-align:center;backdrop-filter:blur(6px);border:1.5px solid rgba(255,255,255,.2);min-width:54px;}
+.ev-date-day{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:900;color:#fff;line-height:1;}
+.ev-date-mon{font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.8);}
+.ev-type-pill{display:inline-block;background:rgba(255,255,255,.18);color:#fff;border-radius:20px;padding:.25rem .85rem;font-size:.7rem;font-weight:800;letter-spacing:.4px;text-transform:uppercase;backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.2);}
+.ev-card-title{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:#fff;line-height:1.3;margin-top:.5rem;}
+.ev-card-time{font-size:.8rem;color:rgba(255,255,255,.75);font-weight:600;margin-top:.3rem;display:flex;align-items:center;gap:.4rem;}
+
+/* ═══ TOURNAMENT SPECIAL CARD ════════════════════════════════════════════════ */
+.ev-card.tournament .ev-card-band{background:linear-gradient(135deg,#3d1f00,#6b3a0f,#4e2a06);}
+.ev-card.adoption  .ev-card-band{background:linear-gradient(135deg,#1b5e20,#2e7d32,#388e3c);}
+.ev-card.fundraiser .ev-card-band{background:linear-gradient(135deg,#880e4f,#ad1457,#c2185b);}
+.ev-card.workshop  .ev-card-band{background:linear-gradient(135deg,#4a148c,#6a1b9a,#7b1fa2);}
+.ev-card.game      .ev-card-band{background:linear-gradient(135deg,#0d47a1,#1565c0,#1976d2);}
+.ev-card.special   .ev-card-band{background:linear-gradient(135deg,#bf360c,#e64a19,#f4511e);}
+
+/* card body */
+.ev-card-body{padding:1.3rem 1.5rem 1.5rem;display:flex;flex-direction:column;flex:1;}
+.ev-desc{font-size:.875rem;color:var(--muted);line-height:1.75;margin-bottom:1.1rem;flex:1;}
+
+/* highlights (for tournament and game) */
+.ev-highlights{background:var(--b1);border-radius:12px;padding:.9rem 1rem;margin-bottom:1rem;border:1.5px solid var(--b3);}
+.ev-hl-title{font-size:.72rem;font-weight:800;color:var(--b6);letter-spacing:.4px;text-transform:uppercase;margin-bottom:.5rem;}
+.ev-hl-list{display:flex;flex-direction:column;gap:.3rem;}
+.ev-hl-item{font-size:.82rem;color:var(--b7);font-weight:600;display:flex;align-items:center;gap:.5rem;}
+.ev-hl-item::before{content:'›';color:var(--b5);font-weight:900;}
+
+/* prizes */
+.ev-prizes{background:linear-gradient(135deg,#fffde7,#fff9c4);border-radius:12px;padding:.9rem 1rem;margin-bottom:1rem;border:2px solid #ffe082;}
+.ev-prizes-title{font-size:.72rem;font-weight:800;color:#e65100;letter-spacing:.4px;text-transform:uppercase;margin-bottom:.5rem;}
+.ev-prize-row{font-size:.82rem;color:#3e2723;font-weight:700;padding:.2rem 0;}
+
+/* capacity */
+.ev-cap{margin:.6rem 0 1rem;}
+.ev-cap-row{display:flex;justify-content:space-between;font-size:.76rem;font-weight:700;color:var(--b6);margin-bottom:.35rem;}
+.ev-cap-track{background:var(--b2);border-radius:8px;height:8px;overflow:hidden;}
+.ev-cap-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,#27ae60,#66bb6a);transition:width 1s ease;}
+.ev-cap-fill.amber{background:linear-gradient(90deg,#f39c12,#f1c40f);}
+.ev-cap-fill.red{background:linear-gradient(90deg,#e74c3c,#c0392b);}
+
+/* meta row */
+.ev-meta-row{display:flex;gap:.8rem;flex-wrap:wrap;margin-bottom:1rem;}
+.ev-meta-chip{display:flex;align-items:center;gap:.3rem;background:var(--b2);border-radius:8px;padding:.25rem .7rem;font-size:.75rem;font-weight:700;color:var(--b6);}
+.ev-price-tag{display:inline-block;border-radius:8px;padding:.25rem .7rem;font-size:.75rem;font-weight:800;}
+.free-tag{background:#e8f5e9;color:#1b5e20;}
+.paid-tag{background:#fff3e0;color:#e65100;}
+
+/* register button */
+.ev-reg-btn{width:100%;padding:.85rem;background:linear-gradient(135deg,#4e2e10,#2e1600);color:#fff;border:none;border-radius:13px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .2s;letter-spacing:.2px;}
+.ev-reg-btn:hover{transform:scale(1.02);box-shadow:0 6px 22px rgba(46,22,0,.25);}
+.ev-reg-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none;}
+/* tournament reg btn gets special gold style */
+.ev-card.tournament .ev-reg-btn{background:linear-gradient(135deg,#3d1f00,#8b5e1a,#6b3a0f);}
+.ev-card.tournament .ev-reg-btn:hover{box-shadow:0 6px 22px rgba(107,58,15,.4);}
+
+/* ═══ REGISTER MODAL ══════════════════════════════════════════════════════════ */
+.reg-sheet{background:#fff;border-radius:24px;max-width:460px;width:95%;max-height:92vh;overflow-y:auto;position:relative;}
+.reg-sheet-top{padding:2rem 1.8rem 1.5rem;color:#fff;position:relative;}
+.reg-close{position:absolute;top:1rem;right:1rem;background:rgba(255,255,255,.2);border:none;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:1.1rem;color:#fff;display:flex;align-items:center;justify-content:center;}
+.reg-sheet-body{padding:.5rem 1.8rem 2rem;}
+</style>
+</head><body>
+<div id="nav"></div>
+<div style="padding-top:65px">
+
+<!-- HERO -->
+<div class="ev-hero">
+  <div class="ev-hero-badge">🗓️ What's On</div>
+  <h1>Events & Happenings</h1>
+  <p>Game tournaments, adoption drives, latte art workshops and special nights — all at Paw & Brew Point, Koramangala.</p>
+</div>
+
+<!-- MAIN -->
+<div class="ev-con">
+  <!-- Filter -->
+  <div class="ev-filter">
+    <button class="ef-btn on" onclick="filterEvt('all',this)">All Events</button>
+    <button class="ef-btn" onclick="filterEvt('tournament',this)">🏆 Tournaments</button>
+    <button class="ef-btn" onclick="filterEvt('adoption',this)">🐾 Adoption</button>
+    <button class="ef-btn" onclick="filterEvt('fundraiser',this)">❤️ Fundraisers</button>
+    <button class="ef-btn" onclick="filterEvt('workshop',this)">☕ Workshops</button>
+    <button class="ef-btn" onclick="filterEvt('game',this)">🎲 Game Events</button>
+    <button class="ef-btn" onclick="filterEvt('special',this)">🎉 Special</button>
+  </div>
+
+  <div class="ev-grid" id="evGrid">
+    <div style="grid-column:1/-1;text-align:center;padding:5rem 2rem;color:var(--muted)">
+      <div style="font-size:3rem;margin-bottom:1rem">🗓️</div>
+      <p style="font-weight:600;font-size:1rem">Loading upcoming events…</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- REGISTER MODAL -->
+<div class="modal-ov" id="regModal">
+  <div class="reg-sheet">
+    <div class="reg-sheet-top" id="regTop">
+      <button class="reg-close" onclick="closeRegModal()">✕</button>
+      <div style="font-size:3rem;margin-bottom:.5rem" id="regTopEmoji">🎉</div>
+      <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;line-height:1.2" id="regTopTitle">Event</div>
+      <div style="opacity:.8;font-size:.85rem;margin-top:.35rem" id="regTopMeta"></div>
+    </div>
+    <div class="reg-sheet-body">
+      <div id="regSuccess" style="display:none;background:#e8f5e9;border:2px solid #a5d6a7;border-radius:14px;padding:1.3rem;text-align:center;margin-bottom:1rem">
+        <div style="font-size:2.5rem;margin-bottom:.4rem">🎉</div>
+        <div style="font-weight:800;color:#1b5e20;font-size:1rem" id="regSuccessMsg"></div>
+        <div style="font-size:.8rem;color:#388e3c;margin-top:.3rem" id="regSuccessRef"></div>
+      </div>
+      <div id="regFormWrap">
+        <div class="ai"><label>Your Name</label><input id="rName" type="text" placeholder="Priya Sharma"></div>
+        <div class="ai"><label>Email Address</label><input id="rEmail" type="email" placeholder="you@gmail.com"></div>
+        <div class="ai"><label>Number of Guests (including you)</label>
+          <select id="rGuests">
+            <option value="1">Just me (1)</option>
+            <option value="2">2 people</option>
+            <option value="3">3 people</option>
+            <option value="4">4 people</option>
+          </select>
+        </div>
+        <div id="regPriceNote" style="display:none;background:var(--b2);border-radius:10px;padding:.7rem 1rem;font-size:.85rem;font-weight:600;color:var(--b7);margin-bottom:1rem"></div>
+        <button class="btn-full" id="regBtn" onclick="submitReg()">Register Now 🎉</button>
+        <p style="text-align:center;font-size:.76rem;color:var(--muted);margin-top:.5rem">Free events: walk in anytime · Paid events: pay at the door</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="footer"></div>
+<div id="toast" class="toast"></div>
+<script src="shared.js"></script>
+<script>
+document.getElementById('nav').innerHTML = buildNav('events.html');
+document.getElementById('footer').innerHTML = buildFooter();
+
+let allEvents = [], activeEvent = null;
+
+const TYPE_COLORS = {
+  tournament: 'linear-gradient(135deg,#3d1f00,#6b3a0f,#4e2a06)',
+  adoption:   'linear-gradient(135deg,#1b5e20,#2e7d32,#388e3c)',
+  fundraiser: 'linear-gradient(135deg,#880e4f,#ad1457,#c2185b)',
+  workshop:   'linear-gradient(135deg,#4a148c,#6a1b9a,#7b1fa2)',
+  game:       'linear-gradient(135deg,#0d47a1,#1565c0,#1976d2)',
+  special:    'linear-gradient(135deg,#bf360c,#e64a19,#f4511e)',
+};
+const TYPE_LABELS = {
+  tournament:'🏆 Tournament', adoption:'🐾 Adoption Drive',
+  fundraiser:'❤️ Fundraiser', workshop:'☕ Workshop',
+  game:'🎲 Game Event', special:'🎉 Special Event',
+};
+
+/* ── LOAD ─────────────────────────────────────────────────────────────────── */
+async function loadEvents() {
+  try {
+    // FIX: use pbFetch (auto-parses JSON, sends token)
+    const data = await pbFetch('events.php', { action: 'list' });
+    if (!data.success) throw new Error(data.message || 'Failed');
+    allEvents = data.events || [];
+    renderEvents(allEvents);
+  } catch(e) {
+    document.getElementById('evGrid').innerHTML = `
+      <div style="grid-column:1/-1;text-align:center;padding:5rem 2rem;color:var(--muted)">
+        <div style="font-size:3rem;margin-bottom:1rem">😕</div>
+        <p style="font-weight:600">Could not load events. Please check the API folder.</p>
+        <p style="font-size:.8rem;margin-top:.4rem;color:#c0392b">${e.message}</p>
+        <button onclick="loadEvents()" style="margin-top:1rem;padding:.65rem 1.6rem;background:var(--b7);color:#fff;border:none;border-radius:10px;cursor:pointer;font-weight:700">↻ Retry</button>
+      </div>`;
+  }
+}
+
+function filterEvt(type, btn) {
+  document.querySelectorAll('.ef-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  const list = type === 'all' ? allEvents : allEvents.filter(e => e.event_type === type);
+  renderEvents(list);
+}
+
+/* ── RENDER ───────────────────────────────────────────────────────────────── */
+function renderEvents(events) {
+  if (!events.length) {
+    document.getElementById('evGrid').innerHTML = `
+      <div style="grid-column:1/-1;text-align:center;padding:4rem 2rem;color:var(--muted)">
+        <div style="font-size:3rem;margin-bottom:.8rem">📅</div>
+        <p style="font-weight:600">No events in this category right now.</p>
+      </div>`;
+    return;
+  }
+  document.getElementById('evGrid').innerHTML = events.map(buildEvCard).join('');
+  requestAnimationFrame(() => {
+    document.querySelectorAll('[data-capfill]').forEach(el => { el.style.width = el.dataset.capfill + '%'; });
+  });
+}
+
+/* ── BUILD EVENT CARD ─────────────────────────────────────────────────────── */
+function buildEvCard(ev) {
+  const d       = new Date(ev.event_date + 'T00:00:00');
+  const day     = d.getDate();
+  const mon     = d.toLocaleString('en-IN',{month:'short'}).toUpperCase();
+  const dayName = d.toLocaleString('en-IN',{weekday:'long'});
+  const cap     = parseInt(ev.capacity||20);
+  const reg     = parseInt(ev.registered||0);
+  const pct     = cap > 0 ? Math.min(100, Math.round((reg/cap)*100)) : 0;
+  const left    = cap - reg;
+  const isFull  = left <= 0;
+  const isAmber = !isFull && left <= 5;
+  const capCls  = isFull ? 'red' : isAmber ? 'amber' : '';
+  const leftTxt = isFull ? '🔴 Full' : isAmber ? `🟡 ${left} spots left` : `🟢 ${left} spots left`;
+  const price   = parseFloat(ev.price||0);
+  const bg      = TYPE_COLORS[ev.event_type] || TYPE_COLORS.special;
+  const lbl     = TYPE_LABELS[ev.event_type] || ev.event_type;
+
+  // Highlights (pipe-separated from DB)
+  let hlHtml = '';
+  if (ev.highlights) {
+    const items = ev.highlights.split('|').filter(Boolean).slice(0,5);
+    hlHtml = `<div class="ev-highlights">
+      <div class="ev-hl-title">✦ What to Expect</div>
+      <div class="ev-hl-list">${items.map(h=>`<div class="ev-hl-item">${h}</div>`).join('')}</div>
+    </div>`;
+  }
+
+  // Prizes (pipe-separated)
+  let prizesHtml = '';
+  if (ev.prizes) {
+    const prizes = ev.prizes.split('|').filter(Boolean);
+    prizesHtml = `<div class="ev-prizes">
+      <div class="ev-prizes-title">🏆 Prizes & Rewards</div>
+      ${prizes.map(p=>`<div class="ev-prize-row">${p}</div>`).join('')}
+    </div>`;
+  }
+
+  const btnDis = isFull ? 'disabled' : '';
+  const btnTxt = isFull ? '😔 This Event is Full' : '🎉 Register Now — It\'s Free!';
+
+  return `<div class="ev-card ${ev.event_type||'special'}">
+    <div class="ev-card-band" style="background:${bg}" data-emoji="${ev.emoji||'🎉'}">
+      <div class="ev-date-row">
+        <div class="ev-date-box">
+          <div class="ev-date-day">${day}</div>
+          <div class="ev-date-mon">${mon}</div>
+        </div>
+        <span class="ev-type-pill">${lbl}</span>
+      </div>
+      <div class="ev-card-title">${ev.emoji||'🎉'} ${ev.title}</div>
+      <div class="ev-card-time">⏰ ${ev.event_time||'TBD'} &nbsp;·&nbsp; 📅 ${dayName}</div>
+    </div>
+    <div class="ev-card-body">
+      <div class="ev-meta-row">
+        <span class="ev-meta-chip">👥 ${cap} capacity</span>
+        <span class="ev-meta-chip">${leftTxt}</span>
+        <span class="ev-price-tag ${price>0?'paid-tag':'free-tag'}">${price>0?'₹'+price+' per person':'🆓 Free Entry'}</span>
+      </div>
+      <p class="ev-desc">${ev.description||''}</p>
+      ${hlHtml}
+      ${prizesHtml}
+      <div class="ev-cap">
+        <div class="ev-cap-row"><span>${reg} registered</span><span>${leftTxt}</span></div>
+        <div class="ev-cap-track"><div class="ev-cap-fill ${capCls}" data-capfill="${pct}" style="width:0%"></div></div>
+      </div>
+      <button class="ev-reg-btn" ${btnDis} onclick="openRegModal(${ev.id})">${btnTxt}</button>
+    </div>
+  </div>`;
+}
+
+/* ── REGISTER MODAL ───────────────────────────────────────────────────────── */
+function openRegModal(id) {
+  activeEvent = allEvents.find(e => e.id == id);
+  if (!activeEvent) return;
+  const bg = TYPE_COLORS[activeEvent.event_type] || TYPE_COLORS.special;
+  document.getElementById('regTop').style.background = bg;
+  document.getElementById('regTopEmoji').textContent = activeEvent.emoji || '🎉';
+  document.getElementById('regTopTitle').textContent = activeEvent.title;
+  const d = new Date(activeEvent.event_date + 'T00:00:00');
+  document.getElementById('regTopMeta').textContent =
+    d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'}) + ' · ' + (activeEvent.event_time||'');
+  const price = parseFloat(activeEvent.price||0);
+  const pn = document.getElementById('regPriceNote');
+  pn.style.display = price > 0 ? 'block' : 'none';
+  if (price > 0) pn.innerHTML = `💵 Entry fee: <strong>₹${price} per person</strong> — pay at the door on the day.`;
+  const u = getUser();
+  if (u) { document.getElementById('rName').value = u.userName||''; document.getElementById('rEmail').value = u.email||''; }
+  document.getElementById('regSuccess').style.display = 'none';
+  document.getElementById('regFormWrap').style.display = 'block';
+  document.getElementById('regBtn').disabled = false;
+  document.getElementById('regBtn').textContent = 'Register Now 🎉';
+  document.getElementById('regModal').classList.add('open');
+}
+function closeRegModal() { document.getElementById('regModal').classList.remove('open'); }
+
+async function submitReg() {
+  const name   = document.getElementById('rName').value.trim();
+  const email  = document.getElementById('rEmail').value.trim();
+  const guests = parseInt(document.getElementById('rGuests').value)||1;
+  if (!name)  { showToast('Please enter your name'); return; }
+  if (!email || !email.includes('@')) { showToast('Please enter a valid email'); return; }
+  const btn = document.getElementById('regBtn');
+  btn.disabled = true; btn.textContent = 'Registering…';
+  try {
+    const res = await pbFetch('events.php', { action:'register', eventId:activeEvent.id, regName:name, regEmail:email, guests });
+    btn.disabled = false; btn.textContent = 'Register Now 🎉';
+    if (!res.success) { showToast('❌ '+res.message); return; }
+    document.getElementById('regFormWrap').style.display = 'none';
+    const d = new Date(res.eventDate + 'T00:00:00');
+    document.getElementById('regSuccessMsg').innerHTML = `You're registered for <strong>${activeEvent.title}</strong>!`;
+    document.getElementById('regSuccessRef').textContent = `Ref: ${res.ref} · ${d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · ${res.eventTime||''}`;
+    document.getElementById('regSuccess').style.display = 'block';
+    showToast('🎉 Registered for '+activeEvent.title+'!');
+    loadEvents();
+  } catch(e) { btn.disabled=false; btn.textContent='Register Now 🎉'; showToast('❌ Server error.'); }
+}
+window.addEventListener('click', e => { if(e.target===document.getElementById('regModal')) closeRegModal(); });
+loadEvents();
+</script>
+</body></html>

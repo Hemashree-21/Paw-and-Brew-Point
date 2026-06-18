@@ -1,0 +1,265 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Reservation — Paw and Brew Point</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* ── Slot availability checker styles ── */
+.slots-wrap{margin:.5rem 0 1rem;}
+.slots-lbl{font-size:.78rem;font-weight:800;color:var(--b6);letter-spacing:.4px;text-transform:uppercase;margin-bottom:.6rem;}
+.slots-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;}
+.slot-chip{padding:.5rem .4rem;border-radius:10px;border:2px solid var(--b3);background:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;text-align:center;transition:all .2s;line-height:1.2;}
+.slot-chip.avail{border-color:#a5d6a7;background:#f1f8e9;color:#1b5e20;}
+.slot-chip.avail:hover,.slot-chip.avail.sel{background:#27ae60;border-color:#27ae60;color:#fff;}
+.slot-chip.almost{border-color:#ffe082;background:#fffde7;color:#e65100;}
+.slot-chip.almost:hover,.slot-chip.almost.sel{background:#f39c12;border-color:#f39c12;color:#fff;}
+.slot-chip.full{border-color:#ffcdd2;background:#ffebee;color:#b71c1c;cursor:not-allowed;opacity:.7;}
+.slot-sub{font-size:.68rem;font-weight:600;margin-top:.1rem;opacity:.8;}
+.slots-legend{display:flex;gap:1rem;flex-wrap:wrap;margin-top:.6rem;font-size:.72rem;font-weight:700;color:var(--muted);}
+.sl-dot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:.3rem;vertical-align:middle;}
+.slots-loading{text-align:center;padding:.8rem;color:var(--muted);font-size:.85rem;font-weight:600;}
+.time-input-replaced{display:none !important;}
+</style>
+</head><body>
+<div id="nav"></div>
+<div style="padding-top:65px">
+<div class="menu-hero">
+  <span class="sec-lbl">Book Your Spot</span>
+  <h2 class="sec-title" style="margin:.4rem 0">Reserve a Table 🐾</h2>
+  <p style="color:var(--muted);font-size:1rem;font-weight:600">Secure your cozy corner for you and your furry companion</p>
+</div>
+<section class="sec">
+<div class="con">
+  <div id="authWarn" style="display:none" class="auth-required">
+    <h4>🔐 Sign In to Reserve a Table</h4>
+    <p>Please sign in or create an account to make a table reservation at Paw and Brew Point.</p>
+    <div class="auth-required-btns">
+      <button class="arb-si" onclick="window.location.href='login.html'">Sign In</button>
+      <button class="arb-ju" onclick="window.location.href='joinus.html'">Join Us Free</button>
+    </div>
+  </div>
+  <div class="res-grid" id="resForm">
+    <div class="res-info reveal">
+      <h3>Why Reserve?</h3>
+      <p>Walk-ins are welcome, but reserving guarantees your favourite spot — especially on weekends when our paw-friendly patio fills up fast!</p>
+      <div class="res-d"><div class="res-d-icon">📍</div><div class="res-d-txt"><strong>Location</strong><span>12 Rescue Lane, Koramangala, Bengaluru — 560034</span></div></div>
+      <div class="res-d"><div class="res-d-icon">🕐</div><div class="res-d-txt"><strong>Hours</strong><span>Mon–Fri: 8am–9pm · Sat–Sun: 8am–10pm</span></div></div>
+      <div class="res-d"><div class="res-d-icon">📞</div><div class="res-d-txt"><strong>Phone</strong><span>+91 98765 43210</span></div></div>
+      <div class="res-d"><div class="res-d-icon">🐶</div><div class="res-d-txt"><strong>Dog Policy</strong><span>All areas dog-friendly · Water bowls provided</span></div></div>
+      <div class="res-d"><div class="res-d-icon">🎲</div><div class="res-d-txt"><strong>Board Games</strong><span>₹60/hr · Free with ₹500+ order</span></div></div>
+
+      <!-- ── Upcoming reservation reminder (injected by JS) ── -->
+      <div id="reminderBox"></div>
+    </div>
+    <div class="res-form reveal">
+      <h3>Make a Reservation</h3>
+      <div class="fg-row">
+        <div class="fg"><label>First Name</label><input id="rFN" type="text" placeholder="Priya"></div>
+        <div class="fg"><label>Last Name</label><input id="rLN" type="text" placeholder="Sharma"></div>
+      </div>
+      <div class="fg"><label>Phone Number</label><input id="rPH" type="tel" placeholder="9876543210" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)"></div>
+
+      <!-- Date picker — on change loads slots -->
+      <div class="fg-row">
+        <div class="fg">
+          <label>Date</label>
+          <input id="rDT" type="date" onchange="loadSlots(this.value)">
+        </div>
+        <!-- Hidden time input — value set by slot picker -->
+        <div class="fg" id="timeFgOrig" style="display:none">
+          <label>Time</label>
+          <input id="rTM" type="time" min="08:00" max="21:00">
+        </div>
+      </div>
+
+      <!-- ── Slot availability grid ── -->
+      <div id="slotsSection" style="display:none">
+        <div class="slots-lbl">⏰ Choose a Time Slot</div>
+        <div id="slotsGrid" class="slots-grid"></div>
+        <div class="slots-legend">
+          <span><span class="sl-dot" style="background:#27ae60"></span>Available</span>
+          <span><span class="sl-dot" style="background:#f39c12"></span>Almost Full</span>
+          <span><span class="sl-dot" style="background:#e74c3c"></span>Full</span>
+        </div>
+        <div id="selectedSlotDisplay" style="display:none;margin-top:.6rem;background:var(--b2);border-radius:10px;padding:.55rem 1rem;font-size:.85rem;font-weight:700;color:var(--b7)"></div>
+      </div>
+      <div id="slotsLoading" class="slots-loading" style="display:none">🔍 Checking availability...</div>
+
+      <div class="fg-row" style="margin-top:.8rem">
+        <div class="fg"><label>No. of People</label><select id="rPP"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6+</option></select></div>
+        <div class="fg"><label>No. of Dogs</label><select id="rDG"><option selected>0</option><option>1</option><option>2</option><option>3+</option></select></div>
+      </div>
+      <div class="fg"><label>Special Requests</label><input id="rNT" type="text" placeholder="Birthday, window seat, board game reservation..."></div>
+      <button class="btn-full" onclick="submitReservation()">Reserve Table 🐾</button>
+      <p style="text-align:center;margin-top:.8rem;font-size:.8rem;color:var(--muted)">We'll send a confirmation to your registered email</p>
+    </div>
+  </div>
+</div>
+</section>
+</div>
+<div id="footer"></div>
+<div id="toast" class="toast"></div>
+<script src="shared.js"></script>
+<script>
+document.getElementById('nav').innerHTML=buildNav('reservation.html');
+document.getElementById('footer').innerHTML=buildFooter();
+document.getElementById('rDT').min=new Date().toISOString().split('T')[0];
+const u=getUser();
+if(!u){document.getElementById('authWarn').style.display='block';}
+
+// Pre-fill name from user profile
+if(u) {
+  const parts = (u.userName||'').split(' ');
+  if(parts[0]) document.getElementById('rFN').value = parts[0];
+  if(parts[1]) document.getElementById('rLN').value = parts.slice(1).join(' ');
+  if(u.phone) document.getElementById('rPH').value = u.phone;
+}
+
+let selectedTimeSlot = '';
+
+// ── Load upcoming reservation reminder ─────────────────────────────────────────
+async function loadReminder() {
+  if (!u) return;
+  try {
+    const res = await pbFetch('track.php', { action: 'upcoming_reservations' });
+    if (res.success && res.reservations && res.reservations.length) {
+      const next = res.reservations[0];
+      const d = new Date(next.reservation_date + 'T' + (next.reservation_time || '12:00'));
+      const today = new Date();
+      const diffMs = d - today;
+      const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+      const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+      if (diffMs > 0 && diffDays <= 3) {
+        const timeStr = d.toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+        const urgency = diffHours < 2 ? '🔔' : diffHours < 24 ? '⏰' : '📅';
+        const urgencyTxt = diffHours < 2 ? 'Starts in under 2 hours!' : diffHours < 24 ? `In ${diffHours} hours` : `In ${diffDays} day${diffDays>1?'s':''}`;
+        document.getElementById('reminderBox').innerHTML = `
+          <div style="background:linear-gradient(135deg,#e8f5e9,#f1f8e9);border:2px solid #a5d6a7;border-radius:14px;padding:1.1rem 1.3rem;margin-top:1.4rem">
+            <div style="font-size:.72rem;font-weight:800;color:#1b5e20;letter-spacing:.4px;text-transform:uppercase;margin-bottom:.4rem">${urgency} Upcoming Reservation</div>
+            <div style="font-weight:700;color:#1b5e20;font-size:.95rem">${timeStr}</div>
+            <div style="font-size:.8rem;color:#388e3c;margin-top:.2rem">${urgencyTxt} · ${next.guest_count||2} guests · ${next.dog_count||0} dogs</div>
+            ${next.special_requests ? `<div style="font-size:.77rem;color:#558b2f;margin-top:.2rem;font-style:italic">"${next.special_requests}"</div>` : ''}
+          </div>`;
+      }
+    }
+  } catch(e) {}
+}
+
+// ── Load available slots ────────────────────────────────────────────────────────
+async function loadSlots(date) {
+  if (!date) return;
+  selectedTimeSlot = '';
+  document.getElementById('selectedSlotDisplay').style.display = 'none';
+  document.getElementById('slotsSection').style.display = 'none';
+  document.getElementById('slotsLoading').style.display = 'block';
+
+  // All time slots for the day
+  const ALL_SLOTS = [
+    {time:'08:00',display:'8:00 AM'},{time:'09:00',display:'9:00 AM'},
+    {time:'10:00',display:'10:00 AM'},{time:'11:00',display:'11:00 AM'},
+    {time:'12:00',display:'12:00 PM'},{time:'13:00',display:'1:00 PM'},
+    {time:'14:00',display:'2:00 PM'},{time:'15:00',display:'3:00 PM'},
+    {time:'16:00',display:'4:00 PM'},{time:'17:00',display:'5:00 PM'},
+    {time:'18:00',display:'6:00 PM'},{time:'19:00',display:'7:00 PM'},
+    {time:'20:00',display:'8:00 PM'},{time:'21:00',display:'9:00 PM'}
+  ];
+
+  let bookedSlots = {};
+  try {
+    // Try to get real booking counts from reservations.php
+    const resUrl = (function(){const p=window.location.pathname;const base=p.substring(0,p.indexOf('/',1)+1)||'/';return base+'api/reservations.php';})();
+    const resp = await fetch(resUrl + '?action=available_slots&date=' + encodeURIComponent(date));
+    const res = await resp.json();
+    if (res.success && res.booked) bookedSlots = res.booked;
+  } catch(e) {
+    // If API fails, show all slots as available (don't block the user)
+    console.log('Slot availability check failed, showing all slots');
+  }
+
+  document.getElementById('slotsLoading').style.display = 'none';
+
+  const capacity = 5;
+  const grid = document.getElementById('slotsGrid');
+  grid.innerHTML = ALL_SLOTS.map(s => {
+    const taken = bookedSlots[s.time] || 0;
+    const remaining = capacity - taken;
+    const cls = remaining <= 0 ? 'full' : remaining <= 2 ? 'almost' : 'avail';
+    const sub = remaining <= 0 ? 'Full' : remaining <= 2 ? remaining + ' left' : 'Open';
+    const disabled = remaining <= 0 ? 'disabled' : '';
+    return `<button class="slot-chip ${cls}" ${disabled} onclick="pickTimeSlot('${s.time}','${s.display}',this)">
+      ${s.display}
+      <div class="slot-sub">${sub}</div>
+    </button>`;
+  }).join('');
+
+  document.getElementById('slotsSection').style.display = 'block';
+}
+
+function pickTimeSlot(time24, display, btn) {
+  selectedTimeSlot = time24;
+  document.getElementById('rTM').value = time24;
+  document.querySelectorAll('.slot-chip').forEach(c => { if(!c.classList.contains('full')) c.classList.remove('sel'); });
+  btn.classList.add('sel');
+  const disp = document.getElementById('selectedSlotDisplay');
+  disp.style.display = 'block';
+  disp.innerHTML = '✅ Selected: <strong>' + display + '</strong> — Slot reserved for your booking';
+}
+
+function setE(el,msg){el.classList.add('err');let s=el.parentNode.querySelector('.field-err');if(!s){s=document.createElement('span');s.className='field-err';el.parentNode.appendChild(s);}s.textContent=msg;}
+function clrE(el){el.classList.remove('err');const s=el.parentNode.querySelector('.field-err');if(s)s.remove();}
+
+async function submitReservation(){
+  if(!getUser()){showToast('🔐 Please sign in to make a reservation');return;}
+  const fn=document.getElementById('rFN'),ln=document.getElementById('rLN'),ph=document.getElementById('rPH'),dt=document.getElementById('rDT');
+  [fn,ln,ph,dt].forEach(clrE);
+  let ok=true;
+  if(!fn.value.trim()){setE(fn,'First name required');ok=false;}
+  if(!ln.value.trim()){setE(ln,'Last name required');ok=false;}
+  const phoneClean=ph.value.trim().replace(/\s+/g,'');if(!/^\d{10}$/.test(phoneClean)){setE(ph,'Enter valid 10-digit number');ok=false;}else ph.value=phoneClean;
+  if(!dt.value){setE(dt,'Please select a date');ok=false;}
+  if(!selectedTimeSlot) { showToast('⏰ Please select a time slot'); ok=false; }
+  if(!ok)return;
+  const guests=document.getElementById('rPP')?.value||2;
+  const dogs=document.getElementById('rDG')?.value||0;
+  const notes=document.getElementById('rNT')?.value||'';
+  const btn=document.querySelector('[onclick="submitReservation()"]');
+  if(btn){btn.disabled=true;btn.textContent='Reserving...';}
+  try{
+    const u2=getUser();
+    const apiUrl=(function(){const p=window.location.pathname;const base=p.substring(0,p.indexOf('/',1)+1)||'/';return base+'api/reservations.php';})();
+    const payload={
+      action:'reserve',
+      token:u2?u2.token:'', userId:u2?(u2.userId||u2.id||0):0,
+      userEmail:u2?u2.email:'', userName:u2?u2.userName:'',
+      first_name:fn.value.trim(),last_name:ln.value.trim(),
+      phone:ph.value,
+      reservation_date:dt.value,reservation_time:selectedTimeSlot,
+      guest_count:guests,dog_count:dogs,
+      special_requests:notes
+    };
+    const resp=await fetch(apiUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const data=await resp.json();
+    if(btn){btn.disabled=false;btn.textContent='Reserve Table 🐾';}
+    if(!data.success){showToast('❌ '+(data.message||'Error. Try again.'));return;}
+    showToast('✅ Table reserved! 🐾');
+    // Format display time
+    const dispTime = selectedTimeSlot ? new Date('2000-01-01T'+selectedTimeSlot).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true}) : selectedTimeSlot;
+    document.getElementById('resForm').innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:3rem">
+      <div style="font-size:4rem;margin-bottom:1rem">🎉</div>
+      <h3 style="font-family:'Playfair Display',serif;font-size:2rem;color:var(--b8);margin-bottom:.5rem">Table Reserved!</h3>
+      <p style="color:var(--muted);margin-bottom:.6rem">Confirmed for <strong>${fn.value} ${ln.value}</strong></p>
+      <p style="color:var(--muted);margin-bottom:1rem">📅 <strong>${dt.value}</strong> at <strong>${dispTime}</strong> · 👥 ${guests} guests · 🐶 ${dogs} dogs</p>
+      <div style="background:var(--b2);border-radius:12px;padding:.8rem 1.2rem;display:inline-block;font-weight:700;color:var(--b6)">Ref: ${data.ref||('RES-'+data.id)||'Confirmed ✅'}</div>
+      <div style="margin-top:1.5rem"><a href="yourprofile.html" style="color:var(--b5);font-weight:700;text-decoration:none">View My Reservations →</a></div>
+    </div>`;
+  }catch(e){
+    if(btn){btn.disabled=false;btn.textContent='Reserve Table 🐾';}
+    showToast('❌ Server error. Please try again.');
+    console.error(e);
+  }
+}
+
+loadReminder();
+</script>
+</body></html>

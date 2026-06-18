@@ -1,0 +1,864 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Admin Panel — Paw and Brew Point</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--b1);font-family:'Plus Jakarta Sans',sans-serif;}
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a0800,#3d1f00);}
+.login-card{background:#fff;border-radius:24px;padding:2.5rem 2rem;width:100%;max-width:380px;box-shadow:0 24px 60px rgba(0,0,0,.35);text-align:center}
+.login-card h2{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:var(--b8);margin-bottom:.3rem}
+.login-card p{font-size:.85rem;color:var(--muted);margin-bottom:1.5rem}
+.login-card input{width:100%;padding:.78rem 1rem;background:var(--b1);border:2px solid var(--b3);border-radius:11px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.95rem;outline:none;margin-bottom:1rem;transition:border .2s}
+.login-card input:focus{border-color:var(--b5)}
+.login-btn{width:100%;padding:.9rem;background:linear-gradient(135deg,var(--b7),var(--b8));color:#fff;border:none;border-radius:14px;font-family:'Plus Jakarta Sans',sans-serif;font-size:1rem;font-weight:800;cursor:pointer;letter-spacing:.3px;transition:opacity .2s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:.4rem}
+#adminPanel{display:none}
+.admin-nav{background:linear-gradient(135deg,var(--b8),var(--b7));padding:1.2rem 2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.admin-nav-logo{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:#fdf6ee}
+.admin-nav-sub{font-size:.78rem;color:rgba(255,246,238,.65);margin-top:.1rem}
+.admin-nav-right{display:flex;gap:.6rem;align-items:center}
+.btn-logout{background:rgba(255,255,255,.12);color:#fdf6ee;border:1.5px solid rgba(255,255,255,.2);border-radius:10px;padding:.45rem 1rem;font-family:'Plus Jakarta Sans',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer}
+.btn-view-menu{background:var(--b4);color:var(--b8);border:none;border-radius:10px;padding:.45rem 1rem;font-family:'Plus Jakarta Sans',sans-serif;font-size:.85rem;font-weight:800;cursor:pointer;text-decoration:none}
+.main-tabs{background:#fff;border-bottom:2px solid var(--b2);padding:0 2rem;display:flex;gap:0;overflow-x:auto}
+.main-tab{padding:1rem 1.5rem;border:none;background:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:.88rem;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:all .2s}
+.main-tab:hover{color:var(--b7)}
+.main-tab.on{color:var(--b8);border-bottom-color:var(--b8)}
+.admin-body{padding:2rem;max-width:1300px;margin:0 auto}
+.admin-stats{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.astat{background:#fff;border-radius:16px;padding:1rem 1.5rem;flex:1;min-width:130px;border:2px solid var(--b2);text-align:center}
+.astat-val{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--b8)}
+.astat-lbl{font-size:.7rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:.2rem}
+.sec-tabs{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.sec-tab{padding:.5rem 1.2rem;border-radius:20px;border:2px solid var(--b3);background:#fff;font-size:.85rem;font-weight:700;cursor:pointer;color:var(--b6);transition:all .2s}
+.sec-tab.on{background:var(--b8);color:#fff;border-color:var(--b8)}
+.sec-heading{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--b8);margin-bottom:1rem;padding-bottom:.5rem;border-bottom:2px solid var(--b2)}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;margin-bottom:2rem}
+.admin-card{background:#fff;border-radius:16px;overflow:hidden;border:2px solid var(--b2);transition:box-shadow .2s}
+.admin-card:hover{box-shadow:0 6px 20px rgba(46,22,0,.1)}
+.admin-card.unavail{border-color:#f5c6c6;background:#fff8f8}
+.admin-card-img{height:130px;overflow:hidden;position:relative;background:var(--b2)}
+.admin-card-img img{width:100%;height:100%;object-fit:cover}
+.sold-badge{position:absolute;top:.5rem;left:.5rem;background:#c0392b;color:#fff;font-size:.72rem;font-weight:800;padding:.25rem .65rem;border-radius:20px;letter-spacing:.3px}
+.admin-card-body{padding:.9rem}
+.admin-card-name{font-weight:800;font-size:.9rem;color:var(--b8);margin-bottom:.2rem}
+.admin-card-price{font-size:.78rem;color:var(--muted);margin-bottom:.7rem}
+.admin-card-key{font-size:.68rem;color:#bbb;font-family:monospace;margin-bottom:.5rem}
+.toggle-row{display:flex;align-items:center;justify-content:space-between}
+.toggle-lbl{font-size:.78rem;font-weight:700}
+.toggle-lbl.avail{color:#27ae60}
+.toggle-lbl.unavail{color:#c0392b}
+.toggle-wrap{position:relative;display:inline-block;width:46px;height:24px}
+.toggle-wrap input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:#f5c6c6;border-radius:24px;cursor:pointer;transition:.3s}
+.toggle-slider:before{content:'';position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:#c0392b;border-radius:50%;transition:.3s}
+.toggle-wrap input:checked+.toggle-slider{background:#c8e6c9}
+.toggle-wrap input:checked+.toggle-slider:before{background:#27ae60;transform:translateX(22px)}
+.bulk-bar{background:#fff;border:2px solid var(--b3);border-radius:14px;padding:1rem 1.4rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.bulk-bar-lbl{font-size:.84rem;font-weight:700;color:var(--b6)}
+.bulk-btn{padding:.45rem 1.1rem;border-radius:10px;border:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:.83rem;font-weight:700;cursor:pointer}
+.bulk-avail{background:#c8e6c9;color:#1b5e20}
+.bulk-unavail{background:#ffcdd2;color:#b71c1c}
+.orders-filter{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.of-btn{padding:.5rem 1.2rem;border-radius:20px;border:2px solid var(--b3);background:#fff;font-size:.85rem;font-weight:700;cursor:pointer;color:var(--b6);transition:all .2s}
+.of-btn:hover{border-color:var(--b5);color:var(--b7)}
+.of-btn.on{background:var(--b8);color:#fff;border-color:var(--b8)}
+.orders-list{display:flex;flex-direction:column;gap:1rem}
+.order-card{background:#fff;border-radius:18px;border:2px solid var(--b2);overflow:hidden;transition:box-shadow .2s}
+.order-card:hover{box-shadow:0 6px 24px rgba(46,22,0,.1)}
+.order-card-top{padding:1.2rem 1.4rem;display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;border-bottom:2px solid var(--b2)}
+.order-id{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--b8)}
+.order-meta{flex:1;font-size:.83rem;color:var(--muted);font-weight:600}
+.order-status-badge{padding:.3rem 1rem;border-radius:20px;font-size:.75rem;font-weight:800;letter-spacing:.3px;text-transform:uppercase}
+.st-confirmed{background:#e3f2fd;color:#1565c0}
+.st-preparing{background:#fff3e0;color:#e65100}
+.st-ready{background:#f3e5f5;color:#6a1b9a}
+.st-completed{background:#e8f5e9;color:#1b5e20}
+.st-cancelled{background:#ffebee;color:#b71c1c}
+.order-card-body{padding:1rem 1.4rem}
+.order-items-list{font-size:.85rem;color:var(--b7);font-weight:600;margin-bottom:.8rem;line-height:1.8}
+.status-stepper{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.5rem}
+.step-btn{padding:.5rem 1rem;border-radius:10px;border:2px solid var(--b3);background:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:.8rem;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:.3rem}
+.step-btn:hover{border-color:var(--b5)}
+.step-btn.active{color:#fff;border-color:transparent}
+.step-btn.st-confirmed.active{background:#1565c0}
+.step-btn.st-preparing.active{background:#e65100}
+.step-btn.st-ready.active{background:#6a1b9a}
+.step-btn.st-completed.active{background:#1b5e20}
+.step-btn.st-cancelled.active{background:#b71c1c}
+.order-total{font-weight:800;color:var(--b7);font-size:.9rem}
+.order-user{font-size:.8rem;color:var(--muted)}
+.orders-empty{text-align:center;padding:4rem 2rem;color:var(--muted)}
+
+/* ── DOGS ADMIN ── */
+.dogs-admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.2rem;margin-bottom:2rem}
+.dog-admin-card{background:#fff;border-radius:18px;overflow:hidden;border:2px solid var(--b2);transition:box-shadow .2s}
+.dog-admin-card:hover{box-shadow:0 6px 20px rgba(46,22,0,.1)}
+.dog-admin-img{height:150px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.dog-admin-img .dog-admin-emoji{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:4.5rem;z-index:1;}
+.dog-admin-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;}
+.dog-admin-body{padding:1rem 1.1rem}
+.dog-admin-name{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--b8)}
+.dog-admin-meta{font-size:.78rem;color:var(--muted);margin:.2rem 0 .8rem}
+.dog-status-row{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.7rem}
+.dog-st-btn{flex:1;padding:.5rem .4rem;border-radius:9px;border:2px solid var(--b3);background:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:.75rem;font-weight:800;cursor:pointer;transition:all .2s;text-align:center}
+.dog-st-btn:hover{border-color:var(--b5)}
+.dog-st-btn.on-avail{background:#1b5e20;color:#fff;border-color:#1b5e20}
+.dog-st-btn.on-spon{background:#e65100;color:#fff;border-color:#e65100}
+.dog-st-btn.on-adopt{background:#1565c0;color:#fff;border-color:#1565c0}
+.dog-action-row{display:flex;gap:.4rem;margin-top:.4rem}
+.dog-action-btn{flex:1;padding:.45rem .3rem;border-radius:8px;border:2px solid var(--b3);background:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:.73rem;font-weight:700;cursor:pointer;text-align:center;transition:all .2s}
+.dog-action-btn:hover{border-color:var(--b5);color:var(--b7)}
+.dog-action-btn.hist{border-color:#e3f2fd;color:#1565c0;background:#e3f2fd}
+.dog-action-btn.hist:hover{background:#1565c0;color:#fff;border-color:#1565c0}
+.dog-action-btn.arch{border-color:#fff3e0;color:#e65100;background:#fff3e0}
+.dog-action-btn.arch:hover{background:#e65100;color:#fff;border-color:#e65100}
+.dog-action-btn.del{border-color:#ffebee;color:#b71c1c;background:#ffebee}
+.dog-action-btn.del:hover{background:#b71c1c;color:#fff;border-color:#b71c1c}
+
+/* ── ADD DOG PANEL ── */
+.add-dog-panel{background:#fff;border:2px solid var(--b3);border-radius:18px;padding:1.6rem 1.8rem;margin-bottom:2rem;display:none}
+.add-dog-panel.open{display:block}
+.add-dog-title{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--b8);margin-bottom:1.2rem}
+.add-dog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;margin-bottom:1rem}
+.add-dog-field{display:flex;flex-direction:column;gap:.3rem}
+.add-dog-field label{font-size:.72rem;font-weight:800;color:var(--b6);text-transform:uppercase;letter-spacing:.3px}
+.add-dog-field input,.add-dog-field select,.add-dog-field textarea{padding:.6rem .85rem;border:2px solid var(--b3);border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.88rem;outline:none;background:#fff;transition:border .2s}
+.add-dog-field textarea{resize:vertical;min-height:80px}
+.add-dog-field input:focus,.add-dog-field select:focus,.add-dog-field textarea:focus{border-color:var(--b5)}
+.add-dog-checks{display:flex;gap:1.2rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.add-dog-check{display:flex;align-items:center;gap:.4rem;font-size:.85rem;font-weight:700;color:var(--b6);cursor:pointer}
+.add-dog-check input[type=checkbox]{width:16px;height:16px;cursor:pointer}
+.add-dog-save{padding:.7rem 2rem;background:linear-gradient(135deg,var(--b7),var(--b8));color:#fff;border:none;border-radius:12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.9rem;font-weight:800;cursor:pointer}
+.add-dog-cancel{padding:.7rem 1.5rem;background:#fff;color:var(--muted);border:2px solid var(--b3);border-radius:12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;margin-left:.6rem}
+
+/* ── SPONSOR HISTORY PANEL ── */
+.spon-hist-panel{background:#f0f7ff;border-top:2px solid #e3f2fd;padding:1.2rem 1.1rem;display:none}
+.spon-hist-panel.open{display:block}
+.spon-hist-title{font-size:.78rem;font-weight:800;color:#1565c0;text-transform:uppercase;letter-spacing:.4px;margin-bottom:.9rem}
+.spon-hist-row{display:flex;align-items:flex-start;gap:.7rem;padding:.7rem 0;border-bottom:1px solid #e3f2fd}
+.spon-hist-row:last-child{border-bottom:none}
+.spon-hist-name{font-size:.82rem;font-weight:800;color:var(--b8)}
+.spon-hist-amt{font-size:.82rem;font-weight:800;color:#1b5e20;margin-left:auto;white-space:nowrap}
+.spon-hist-meta{font-size:.72rem;color:var(--muted);margin-top:.1rem}
+.spon-hist-msg{font-size:.75rem;color:var(--b6);margin-top:.2rem;font-style:italic}
+.spon-hist-total{font-size:.85rem;font-weight:800;color:var(--b7);padding:.6rem 0 0;border-top:2px solid #bbdefb;margin-top:.4rem}
+.spon-hist-empty{font-size:.82rem;color:var(--muted);text-align:center;padding:1rem}
+
+/* Reservations */
+.res-edit-panel{background:#fdf6ee;border-top:2px solid var(--b3);padding:1.2rem 1.4rem;display:none}
+.res-edit-panel.open{display:block}
+.res-edit-grid{display:flex;gap:.8rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:.8rem}
+.res-edit-field{display:flex;flex-direction:column;gap:.25rem}
+.res-edit-field label{font-size:.72rem;font-weight:800;color:var(--b6);text-transform:uppercase;letter-spacing:.3px}
+.res-edit-field input,.res-edit-field select{padding:.55rem .8rem;border:2px solid var(--b3);border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.88rem;background:#fff;outline:none;min-width:130px}
+.res-edit-field input:focus,.res-edit-field select:focus{border-color:var(--b5)}
+.res-edit-save{padding:.6rem 1.6rem;background:var(--b7);color:#fff;border:none;border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.88rem;font-weight:800;cursor:pointer;margin-top:1.4rem}
+.res-edit-save:hover{background:var(--b8)}
+.a-toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(20px);background:var(--b8);color:#fdf6ee;padding:.75rem 1.8rem;border-radius:14px;font-size:.9rem;font-weight:700;opacity:0;transition:all .3s;pointer-events:none;z-index:9999;white-space:nowrap}
+.a-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Confirm dialog */
+.confirm-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9000;display:flex;align-items:center;justify-content:center;padding:1rem;display:none}
+.confirm-ov.open{display:flex}
+.confirm-box{background:#fff;border-radius:18px;padding:2rem;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.confirm-icon{font-size:3rem;margin-bottom:.8rem}
+.confirm-title{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--b8);margin-bottom:.5rem}
+.confirm-sub{font-size:.88rem;color:var(--muted);line-height:1.6;margin-bottom:1.5rem}
+.confirm-btns{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap}
+.confirm-btn{padding:.65rem 1.6rem;border-radius:12px;border:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:.88rem;font-weight:800;cursor:pointer}
+.confirm-cancel{background:var(--b2);color:var(--b6)}
+.confirm-archive{background:#fff3e0;color:#e65100}
+.confirm-delete{background:#ffebee;color:#b71c1c}
+</style>
+</head><body>
+
+<div id="loginScreen">
+  <div class="login-card">
+    <div style="font-size:2.5rem;margin-bottom:.5rem">🐾</div>
+    <h2>Admin Panel</h2>
+    <p>Paw & Brew Point — Staff Access</p>
+    <input type="text" id="adminUser" placeholder="Enter username" autocomplete="username">
+    <input type="password" id="adminPwd" placeholder="Enter password" autocomplete="current-password">
+    <div id="loginErr" style="display:none;color:#c0392b;font-size:.85rem;font-weight:700;margin-bottom:.8rem;background:#fff0f0;padding:.6rem .9rem;border-radius:10px"></div>
+    <button class="login-btn" id="loginBtn" onclick="doAdminLogin()">🔐 Sign In to Admin</button>
+  </div>
+</div>
+
+<div id="adminPanel">
+  <div class="admin-nav">
+    <div>
+      <div class="admin-nav-logo">🐾 Paw and Brew Point — Admin</div>
+      <div class="admin-nav-sub" id="adminNavSub">Management Dashboard</div>
+    </div>
+    <div class="admin-nav-right">
+      <a class="btn-view-menu" href="menu.html" target="_blank">👁 View Menu</a>
+      <button class="btn-logout" onclick="adminLogout()">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="main-tabs">
+    <button class="main-tab on" onclick="showMainTab('menu',this)">🍽️ Menu Availability</button>
+    <button class="main-tab" onclick="showMainTab('orders',this)">📦 Orders</button>
+    <button class="main-tab" onclick="showMainTab('dogs',this)">🐾 Dogs</button>
+    <button class="main-tab" onclick="showMainTab('reservations',this)">📅 Reservations</button>
+  </div>
+
+  <!-- MENU TAB -->
+  <div id="tabMenu" class="admin-body">
+    <div style="margin-bottom:1.5rem">
+      <h1 style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--b8)">Menu Availability</h1>
+      <p style="color:var(--muted);font-size:.88rem;margin-top:.3rem">Toggle items on/off — changes reflect instantly on the customer menu page.</p>
+    </div>
+    <div class="admin-stats">
+      <div class="astat"><div class="astat-val" id="statTotal">0</div><div class="astat-lbl">Total Items</div></div>
+      <div class="astat"><div class="astat-val" id="statAvail" style="color:#27ae60">0</div><div class="astat-lbl">Available</div></div>
+      <div class="astat"><div class="astat-val" id="statOut" style="color:#c0392b">0</div><div class="astat-lbl">Sold Out</div></div>
+    </div>
+    <div class="sec-tabs">
+      <button class="sec-tab on" onclick="showSection('all',this)">All Items</button>
+      <button class="sec-tab" onclick="showSection('human',this)">☕ Café Menu</button>
+      <button class="sec-tab" onclick="showSection('dog',this)">🐾 Dog Menu</button>
+      <button class="sec-tab" onclick="showSection('unavail',this)">🚫 Sold Out</button>
+    </div>
+    <div class="bulk-bar">
+      <span class="bulk-bar-lbl">Bulk Actions:</span>
+      <button class="bulk-btn bulk-avail" onclick="bulkAll()">✅ Mark All Available</button>
+      <button class="bulk-btn bulk-unavail" onclick="bulkSection()">🚫 Mark Section Sold Out</button>
+    </div>
+    <div id="sectionHuman"><div class="sec-heading">☕ Human Café Menu</div><div class="admin-grid" id="humanAdminGrid"></div></div>
+    <div id="sectionDog"><div class="sec-heading">🐾 Dog Treats & Meals Menu</div><div class="admin-grid" id="dogAdminGrid"></div></div>
+  </div>
+
+  <!-- ORDERS TAB -->
+  <div id="tabOrders" class="admin-body" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem">
+      <div><h1 style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--b8)">Orders</h1><p style="color:var(--muted);font-size:.88rem;margin-top:.3rem">Update order status in real time.</p></div>
+      <button onclick="loadOrders()" style="padding:.55rem 1.2rem;border-radius:10px;border:2px solid var(--b3);background:#fff;font-weight:700;cursor:pointer;font-size:.85rem">↻ Refresh</button>
+    </div>
+    <div class="admin-stats">
+      <div class="astat"><div class="astat-val" id="oStatAll">–</div><div class="astat-lbl">Total</div></div>
+      <div class="astat"><div class="astat-val" id="oStatConf" style="color:#1565c0">–</div><div class="astat-lbl">Confirmed</div></div>
+      <div class="astat"><div class="astat-val" id="oStatPrep" style="color:#e65100">–</div><div class="astat-lbl">Preparing</div></div>
+      <div class="astat"><div class="astat-val" id="oStatComp" style="color:#1b5e20">–</div><div class="astat-lbl">Completed</div></div>
+    </div>
+    <div class="orders-filter">
+      <button class="of-btn on" onclick="filterOrders('all',this)">📦 All</button>
+      <button class="of-btn" onclick="filterOrders('confirmed',this)">🔵 Confirmed</button>
+      <button class="of-btn" onclick="filterOrders('preparing',this)">🟠 Preparing</button>
+      <button class="of-btn" onclick="filterOrders('ready',this)">🟣 Ready</button>
+      <button class="of-btn" onclick="filterOrders('completed',this)">🟢 Completed</button>
+      <button class="of-btn" onclick="filterOrders('cancelled',this)">🔴 Cancelled</button>
+    </div>
+    <div class="orders-list" id="ordersList"><div class="orders-empty"><div style="font-size:3rem;margin-bottom:.8rem">📦</div><p style="font-weight:600">Loading orders…</p></div></div>
+  </div>
+
+  <!-- RESERVATIONS TAB -->
+  <div id="tabReservations" class="admin-body" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem">
+      <div><h1 style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--b8)">Reservations</h1><p style="color:var(--muted);font-size:.88rem;margin-top:.3rem">Manage reservations, dates and details.</p></div>
+      <button onclick="loadReservations()" style="padding:.55rem 1.2rem;border-radius:10px;border:2px solid var(--b3);background:#fff;font-weight:700;cursor:pointer;font-size:.85rem">↻ Refresh</button>
+    </div>
+    <div class="admin-stats">
+      <div class="astat"><div class="astat-val" id="rStatTotal">–</div><div class="astat-lbl">Total</div></div>
+      <div class="astat"><div class="astat-val" id="rStatPending" style="color:#e65100">–</div><div class="astat-lbl">Pending</div></div>
+      <div class="astat"><div class="astat-val" id="rStatConfirmed" style="color:#1565c0">–</div><div class="astat-lbl">Confirmed</div></div>
+      <div class="astat"><div class="astat-val" id="rStatCancelled" style="color:#c0392b">–</div><div class="astat-lbl">Cancelled</div></div>
+    </div>
+    <div class="orders-filter">
+      <button class="of-btn on" onclick="filterRes('all',this)">📅 All</button>
+      <button class="of-btn" onclick="filterRes('pending',this)">🟠 Pending</button>
+      <button class="of-btn" onclick="filterRes('confirmed',this)">🔵 Confirmed</button>
+      <button class="of-btn" onclick="filterRes('cancelled',this)">🔴 Cancelled</button>
+    </div>
+    <div id="resList" class="orders-list"><div class="orders-empty"><p style="font-weight:600">Loading reservations…</p></div></div>
+  </div>
+
+  <!-- DOGS TAB -->
+  <div id="tabDogs" class="admin-body" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem">
+      <div><h1 style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--b8)">Rescue Dogs</h1><p style="color:var(--muted);font-size:.88rem;margin-top:.3rem">Manage dogs — change status, add new dogs, view sponsor history.</p></div>
+      <div style="display:flex;gap:.6rem">
+        <button onclick="toggleAddDogPanel()" id="addDogToggleBtn" style="padding:.55rem 1.2rem;border-radius:10px;border:none;background:linear-gradient(135deg,var(--b7),var(--b8));color:#fff;font-weight:800;cursor:pointer;font-size:.85rem">➕ Add New Dog</button>
+        <button onclick="loadDogs()" style="padding:.55rem 1.2rem;border-radius:10px;border:2px solid var(--b3);background:#fff;font-weight:700;cursor:pointer;font-size:.85rem">↻ Refresh</button>
+      </div>
+    </div>
+    <div class="admin-stats">
+      <div class="astat"><div class="astat-val" id="dStatTotal">–</div><div class="astat-lbl">Total Dogs</div></div>
+      <div class="astat"><div class="astat-val" id="dStatAvail" style="color:#1b5e20">–</div><div class="astat-lbl">Available</div></div>
+      <div class="astat"><div class="astat-val" id="dStatSpon" style="color:#e65100">–</div><div class="astat-lbl">Sponsored</div></div>
+      <div class="astat"><div class="astat-val" id="dStatAdopt" style="color:#1565c0">–</div><div class="astat-lbl">Adopted</div></div>
+    </div>
+
+    <!-- ADD DOG PANEL -->
+    <div class="add-dog-panel" id="addDogPanel">
+      <div class="add-dog-title">➕ Add New Rescue Dog</div>
+      <div class="add-dog-grid">
+        <div class="add-dog-field"><label>Name *</label><input id="ad_name" type="text" placeholder="e.g. Bruno"></div>
+        <div class="add-dog-field"><label>Breed</label><input id="ad_breed" type="text" placeholder="e.g. Indian Pariah Dog"></div>
+        <div class="add-dog-field"><label>Age</label><input id="ad_age" type="text" placeholder="e.g. 2 yrs"></div>
+        <div class="add-dog-field"><label>Gender</label>
+          <select id="ad_gender">
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+        </div>
+        <div class="add-dog-field"><label>Sponsor Goal (₹)</label><input id="ad_goal" type="number" value="5000" min="100"></div>
+        <div class="add-dog-field"><label>Card Colour From</label><input id="ad_cfrom" type="color" value="#4e2e10" style="height:42px;padding:.2rem .4rem;cursor:pointer"></div>
+        <div class="add-dog-field"><label>Card Colour To</label><input id="ad_cto" type="color" value="#2e1600" style="height:42px;padding:.2rem .4rem;cursor:pointer"></div>
+      </div>
+      <div class="add-dog-field" style="margin-bottom:1rem"><label>Story / Description</label><textarea id="ad_story" placeholder="Tell this dog's rescue story…"></textarea></div>
+      <div class="add-dog-checks">
+        <label class="add-dog-check"><input type="checkbox" id="ad_vacc"> 💉 Vaccinated</label>
+        <label class="add-dog-check"><input type="checkbox" id="ad_neut"> ✂️ Neutered</label>
+        <label class="add-dog-check"><input type="checkbox" id="ad_gwd" checked> 🐕 Good with Dogs</label>
+      </div>
+      <div>
+        <button class="add-dog-save" onclick="submitAddDog()">💾 Save Dog</button>
+        <button class="add-dog-cancel" onclick="toggleAddDogPanel()">Cancel</button>
+      </div>
+    </div>
+
+    <div class="dogs-admin-grid" id="dogsAdminGrid">
+      <div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--muted);font-weight:600">Loading dogs…</div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div class="confirm-ov" id="confirmOv">
+  <div class="confirm-box">
+    <div class="confirm-icon" id="confirmIcon">⚠️</div>
+    <div class="confirm-title" id="confirmTitle">Are you sure?</div>
+    <div class="confirm-sub" id="confirmSub"></div>
+    <div class="confirm-btns">
+      <button class="confirm-btn confirm-cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="confirm-btn confirm-archive" id="confirmArchiveBtn" onclick="confirmArchive()">📦 Archive</button>
+      <button class="confirm-btn confirm-delete" id="confirmDeleteBtn" onclick="confirmDelete()">🗑️ Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="a-toast" id="aToast"></div>
+
+<script>
+const humanItems = [
+  {key:'espresso',name:'Signature Espresso',price:180,img:'images/signature-espresso.jpeg',tag:'Coffee'},
+  {key:'latte',name:'Oat Milk Latte',price:220,img:'images/oat-milk-latte.jpeg',tag:'Coffee'},
+  {key:'matcha',name:'Matcha Haze',price:250,img:'images/matcha-haze.jpeg',tag:'Non-Coffee'},
+  {key:'coldbrew',name:'Cold Brew',price:260,img:'images/cold-brew.jpeg',tag:'Coffee'},
+  {key:'hotchoco',name:'Hot Chocolate',price:240,img:'images/hot-chocolate.jpeg',tag:'Non-Coffee'},
+  {key:'mangolassi',name:'Mango Lassi',price:220,img:'images/mango-lassi.jpeg',tag:'Non-Coffee'},
+  {key:'smoothie',name:'Berry Smoothie',price:270,img:'images/berry-smoothie.jpeg',tag:'Non-Coffee'},
+  {key:'croissant',name:'Butter Croissant',price:120,img:'images/butter-croissant.jpeg',tag:'Food'},
+  {key:'avotoast',name:'Avocado Toast',price:280,img:'images/avocado-toast.jpeg',tag:'Food'},
+  {key:'oats',name:'Overnight Oats',price:200,img:'images/overnight-oats.jpeg',tag:'Food'},
+  {key:'acai',name:'Acai Bowl',price:320,img:'images/acai-bowl.jpeg',tag:'Food'},
+  {key:'grilledchicken',name:'Grilled Chicken Sandwich',price:350,img:'images/grilled-chicken-sandwich.jpeg',tag:'Food'},
+  {key:'pancakes',name:'Banana Walnut Pancakes',price:290,img:'images/banana-walnut-pancakes.jpeg',tag:'Food'},
+  {key:'falafel',name:'Falafel Wrap',price:280,img:'images/falafel-wrap.jpeg',tag:'Food'},
+  {key:'smashburger',name:'Paw Smash Burger',price:420,img:'images/paw-smash-burger.jpeg',tag:'Food'},
+  {key:'sunrise',name:'Sunrise Bundle',price:380,img:'images/sunrise-bundle.jpeg',tag:'Food'},
+];
+const dogItems = [
+  {key:'pb_biscuit',name:'Peanut Butter Biscuit',price:80,img:'images/peanut-biscuits.jpeg',tag:'Treat'},
+  {key:'salmon',name:'Salmon Crunchies',price:100,img:'images/salmon-crunchies.jpeg',tag:'Treat'},
+  {key:'sweetpotato',name:'Sweet Potato Chews',price:90,img:'images/sweet-potato-chews.jpeg',tag:'Treat'},
+  {key:'chickenjerky',name:'Chicken Banana Jerky',price:120,img:'images/chicken-banana-jerky.jpeg',tag:'Treat'},
+  {key:'pupcake',name:'Berry Pupcake',price:130,img:'images/berry-pupcake.jpeg',tag:'Treat'},
+  {key:'puppypatty',name:'Pup Patty Meal',price:180,img:'images/pup-patty.jpeg',tag:'Meal'},
+  {key:'beefbowl',name:'Minced Beef Bowl',price:220,img:'images/minced-beef-bowl.jpeg',tag:'Meal'},
+  {key:'veggiebowl',name:'Veggie Pup Bowl',price:150,img:'images/veggie-pup-bowl.jpeg',tag:'Meal'},
+  {key:'muttonbowl',name:'Mutton & Rice Bowl',price:250,img:'images/mutton-rice-bowl.jpeg',tag:'Meal'},
+  {key:'paneerbowl',name:'Paneer Pumpkin Bowl',price:160,img:'images/paneer-pumpkin-bowl.jpeg',tag:'Meal'},
+  {key:'herbwater',name:'Herb Infused Water Bowl',price:50,img:'images/herb-infused-water.jpeg',tag:'Drink'},
+  {key:'coconutbroth',name:'Coconut Turmeric Broth',price:70,img:'images/coconut-turmeric-broth.jpeg',tag:'Drink'},
+  {key:'tunabites',name:'Tuna Banana Bites',price:110,img:'images/tuna-banana-bites.jpeg',tag:'Treat'},
+];
+
+const ALL_TIME_SLOTS = [
+  {val:'08:00',label:'8:00 AM'},{val:'09:00',label:'9:00 AM'},{val:'10:00',label:'10:00 AM'},
+  {val:'11:00',label:'11:00 AM'},{val:'12:00',label:'12:00 PM'},{val:'13:00',label:'1:00 PM'},
+  {val:'14:00',label:'2:00 PM'},{val:'15:00',label:'3:00 PM'},{val:'16:00',label:'4:00 PM'},
+  {val:'17:00',label:'5:00 PM'},{val:'18:00',label:'6:00 PM'},{val:'19:00',label:'7:00 PM'},
+  {val:'20:00',label:'8:00 PM'},{val:'21:00',label:'9:00 PM'}
+];
+
+let adminToken = '';
+function apiBase() { const p=window.location.pathname; return (p.substring(0,p.indexOf('/',1)+1)||'/')+'api/'; }
+async function apiPost(url, body) {
+  const headers = {'Content-Type':'application/json'};
+  if (adminToken) headers['X-Admin-Token'] = adminToken;
+  const r = await fetch(url, {method:'POST', headers, body:JSON.stringify(body)});
+  return r.json();
+}
+async function apiGet(url) {
+  const headers = {};
+  if (adminToken) headers['X-Admin-Token'] = adminToken;
+  const r = await fetch(url, {headers});
+  return r.json();
+}
+function showToast(msg) {
+  const t = document.getElementById('aToast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+let activeTab = 'menu';
+function showMainTab(tab, btn) {
+  activeTab = tab;
+  document.querySelectorAll('.main-tab').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('tabMenu').style.display         = tab==='menu'         ? 'block' : 'none';
+  document.getElementById('tabOrders').style.display       = tab==='orders'       ? 'block' : 'none';
+  document.getElementById('tabDogs').style.display         = tab==='dogs'         ? 'block' : 'none';
+  document.getElementById('tabReservations').style.display = tab==='reservations' ? 'block' : 'none';
+  if (tab==='orders')       loadOrders();
+  if (tab==='dogs')         loadDogs();
+  if (tab==='reservations') loadReservations();
+}
+
+// ── MENU ──────────────────────────────────────────────────────────────────────
+let unavailSet = new Set();
+async function loadState() {
+  try { const d=await apiGet(apiBase()+'menu.php?action=get'); if(d.success) unavailSet=new Set(d.unavailable||[]); } catch(e){ unavailSet=new Set(); }
+  renderMenuAll();
+}
+async function toggleItem(key, makeAvailable) {
+  if (makeAvailable) unavailSet.delete(key); else unavailSet.add(key);
+  renderMenuAll();
+  try {
+    const d = await apiPost(apiBase()+'menu.php?action=toggle', {itemKey:key, available:makeAvailable});
+    if (d.success) showToast(makeAvailable ? '✅ Marked Available' : '🚫 Marked Sold Out');
+    else { if(makeAvailable) unavailSet.add(key); else unavailSet.delete(key); renderMenuAll(); showToast('❌ '+(d.error||'Failed')); }
+  } catch(e) { showToast('❌ Network error'); }
+}
+function adminCard(item) {
+  const out = unavailSet.has(item.key);
+  return `<div class="admin-card${out?' unavail':''}" id="acard_${item.key}">
+    <div class="admin-card-img"><img src="${item.img}" alt="${item.name}" onerror="this.style.display='none'">${out?'<div class="sold-badge">🚫 Sold Out</div>':''}</div>
+    <div class="admin-card-body">
+      <div class="admin-card-name">${item.name}</div>
+      <div class="admin-card-price">₹${item.price} · ${item.tag}</div>
+      <div class="admin-card-key">key: ${item.key}</div>
+      <div class="toggle-row">
+        <span class="toggle-lbl ${out?'unavail':'avail'}">${out?'🚫 Sold Out':'✅ Available'}</span>
+        <label class="toggle-wrap"><input type="checkbox" ${out?'':'checked'} onchange="toggleItem('${item.key}',this.checked)"><span class="toggle-slider"></span></label>
+      </div>
+    </div>
+  </div>`;
+}
+function renderMenuAll() {
+  document.getElementById('humanAdminGrid').innerHTML = humanItems.map(adminCard).join('');
+  document.getElementById('dogAdminGrid').innerHTML   = dogItems.map(adminCard).join('');
+  const total = humanItems.length + dogItems.length, out = unavailSet.size;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statAvail').textContent = total - out;
+  document.getElementById('statOut').textContent   = out;
+}
+let currentSection = 'all';
+function showSection(sec, btn) {
+  currentSection = sec;
+  document.querySelectorAll('.sec-tab').forEach(b => b.classList.remove('on')); btn.classList.add('on');
+  const hS=document.getElementById('sectionHuman'), dS=document.getElementById('sectionDog');
+  if (sec === 'unavail') {
+    const hF=humanItems.filter(i=>unavailSet.has(i.key)), dF=dogItems.filter(i=>unavailSet.has(i.key));
+    if (!hF.length && !dF.length) { hS.style.display='block'; dS.style.display='none'; document.getElementById('humanAdminGrid').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:2rem;color:#888;font-weight:600">🎉 No sold-out items!</div>'; }
+    else { hS.style.display=hF.length?'block':'none'; dS.style.display=dF.length?'block':'none'; if(hF.length)document.getElementById('humanAdminGrid').innerHTML=hF.map(adminCard).join(''); if(dF.length)document.getElementById('dogAdminGrid').innerHTML=dF.map(adminCard).join(''); }
+    return;
+  }
+  hS.style.display = (sec==='all'||sec==='human') ? 'block' : 'none';
+  dS.style.display = (sec==='all'||sec==='dog')   ? 'block' : 'none';
+  renderMenuAll();
+}
+async function bulkAll() { unavailSet.clear(); renderMenuAll(); try{await apiPost(apiBase()+'menu.php?action=bulk_available',{});showToast('✅ All items marked Available!');}catch(e){showToast('❌ Network error');} }
+async function bulkSection() {
+  const items = currentSection==='dog' ? dogItems : currentSection==='human' ? humanItems : [...humanItems,...dogItems];
+  items.forEach(i => unavailSet.add(i.key)); renderMenuAll();
+  try{await apiPost(apiBase()+'menu.php?action=bulk_unavailable',{keys:items.map(i=>i.key)});showToast('🚫 Section marked Sold Out');}catch(e){showToast('❌ Network error');}
+}
+
+// ── ORDERS ────────────────────────────────────────────────────────────────────
+let allOrders = [], orderFilter = 'all';
+async function loadOrders() {
+  document.getElementById('ordersList').innerHTML = '<div class="orders-empty"><div style="font-size:2rem;margin-bottom:.5rem">📦</div><p style="font-weight:600">Loading orders…</p></div>';
+  try {
+    const data = await apiPost(apiBase()+'admin.php?action=get_orders&token='+encodeURIComponent(adminToken), {});
+    if (!data.success) { document.getElementById('ordersList').innerHTML='<div class="orders-empty"><p style="color:#c0392b;font-weight:600">❌ '+(data.error||'Failed')+'</p></div>'; return; }
+    allOrders = data.orders || []; renderOrders();
+  } catch(e) { document.getElementById('ordersList').innerHTML='<div class="orders-empty"><p style="color:#c0392b;font-weight:600">❌ Network error</p></div>'; }
+}
+function renderOrders() {
+  const list = orderFilter==='all' ? allOrders : allOrders.filter(o=>o.status===orderFilter);
+  const byS  = s => allOrders.filter(o=>o.status===s).length;
+  document.getElementById('oStatAll').textContent  = allOrders.length;
+  document.getElementById('oStatConf').textContent = byS('confirmed');
+  document.getElementById('oStatPrep').textContent = byS('preparing');
+  document.getElementById('oStatComp').textContent = byS('completed');
+  if (!list.length) { document.getElementById('ordersList').innerHTML='<div class="orders-empty"><div style="font-size:3rem;margin-bottom:.8rem">📦</div><p style="font-weight:600">No orders in this category.</p></div>'; return; }
+  const STATUS_STEPS = [
+    {key:'confirmed',label:'✅ Confirmed',cls:'st-confirmed'},
+    {key:'preparing',label:'🍳 Preparing',cls:'st-preparing'},
+    {key:'ready',label:'🔔 Ready',cls:'st-ready'},
+    {key:'completed',label:'🎉 Completed',cls:'st-completed'},
+    {key:'cancelled',label:'❌ Cancelled',cls:'st-cancelled'},
+  ];
+  document.getElementById('ordersList').innerHTML = list.map(o => {
+    const stBadgeCls = 'st-'+(o.status||'confirmed');
+    const stLabel = {confirmed:'🔵 Confirmed',preparing:'🟠 Preparing',ready:'🟣 Ready',completed:'🟢 Completed',cancelled:'🔴 Cancelled'}[o.status]||o.status;
+    const dt = new Date(o.created_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    const steps = STATUS_STEPS.map(s=>`<button class="step-btn ${s.cls} ${o.status===s.key?'active':''}" onclick="updateOrderStatus(${o.id},'${s.key}',this)">${s.label}</button>`).join('');
+    let itemsHtml = '';
+    try { const items=JSON.parse(o.items_json||o.items||'[]'); itemsHtml=items.map(i=>i.name+' ×'+i.qty).join(', '); } catch(e){ itemsHtml=o.items||''; }
+    const total = parseFloat(o.total||o.total_amount||0);
+    return `<div class="order-card" id="ocard_${o.id}">
+      <div class="order-card-top">
+        <div><div class="order-id">${o.order_ref||'#'+o.id}</div><div class="order-user">${o.user_name||'Guest'} · ${o.user_email||''}</div></div>
+        <div class="order-meta">${dt}</div>
+        <div><div class="order-total">₹${total.toLocaleString('en-IN')}</div></div>
+        <span class="order-status-badge ${stBadgeCls}">${stLabel}</span>
+      </div>
+      <div class="order-card-body">
+        <div class="order-items-list">📋 ${itemsHtml||'No items listed'}</div>
+        <div style="font-size:.78rem;font-weight:700;color:var(--b6);text-transform:uppercase;letter-spacing:.4px;margin-bottom:.5rem">Update Status:</div>
+        <div class="status-stepper">${steps}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function filterOrders(f, btn) { orderFilter=f; document.querySelectorAll('.orders-filter .of-btn').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); renderOrders(); }
+async function updateOrderStatus(id, status, btn) {
+  const order = allOrders.find(o=>o.id===id); if(order) order.status=status; renderOrders();
+  try {
+    const data = await apiPost(apiBase()+'admin.php?action=update_order_status&token='+encodeURIComponent(adminToken), {id,status});
+    if (data.success) showToast('✅ Order '+status+'!');
+    else { renderOrders(); showToast('❌ '+(data.error||'Failed')); }
+  } catch(e) { showToast('❌ Network error'); }
+}
+
+// ── DOGS ──────────────────────────────────────────────────────────────────────
+let allDogsAdmin = [];
+let confirmDogId = null;
+
+/* ── AUTO IMAGE RESOLVER (admin) ─────────────────────────────────────────────
+ * Same logic as dogs.html — no hardcoded map needed.
+ * Priority: 1) DB photo_url  2) images/dogs/[name].jpeg auto-path
+ * ─────────────────────────────────────────────────────────────────────────── */
+function dogImgAdmin(d) {
+  if (d.photo_url && d.photo_url.trim()) return d.photo_url.trim();
+  const key = (d.name || '').toLowerCase().trim().replace(/\s+/g, '-');
+  return 'images/dogs/' + key + '.jpeg';
+}
+
+async function loadDogs() {
+  document.getElementById('dogsAdminGrid').innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--muted);font-weight:600">Loading…</div>';
+  try {
+    const data = await apiPost(apiBase()+'dogs.php', {action:'list'});
+    if (!data.success) { document.getElementById('dogsAdminGrid').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:3rem;color:#c0392b;font-weight:600">❌ Could not load dogs: '+(data.message||'')+'</div>'; return; }
+    allDogsAdmin = data.dogs || [];
+    renderDogsAdmin();
+  } catch(e) { document.getElementById('dogsAdminGrid').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:3rem;color:#c0392b;font-weight:600">❌ Network error: '+e.message+'</div>'; }
+}
+
+function renderDogsAdmin() {
+  document.getElementById('dStatTotal').textContent = allDogsAdmin.length;
+  document.getElementById('dStatAvail').textContent = allDogsAdmin.filter(d=>d.status==='available').length;
+  document.getElementById('dStatSpon').textContent  = allDogsAdmin.filter(d=>d.status==='sponsored').length;
+  document.getElementById('dStatAdopt').textContent = allDogsAdmin.filter(d=>d.status==='adopted').length;
+
+  if (!allDogsAdmin.length) {
+    document.getElementById('dogsAdminGrid').innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--muted);font-weight:600">No dogs found.</div>';
+    return;
+  }
+
+  document.getElementById('dogsAdminGrid').innerHTML = allDogsAdmin.map(d => {
+    const bg     = 'linear-gradient(135deg,'+(d.color_from||'#4e2e10')+','+(d.color_to||'#2e1600')+')';
+    const imgSrc = dogImgAdmin(d);
+    const imgTag = imgSrc ? '<img src="'+imgSrc+'" alt="'+d.name+'" onload="this.previousElementSibling.style.display=\'none\'" onerror="this.remove()">' : '';
+    return `<div class="dog-admin-card">
+      <div class="dog-admin-img" style="background:${bg}">
+        <div class="dog-admin-emoji">🐶</div>${imgTag}
+      </div>
+      <div class="dog-admin-body">
+        <div class="dog-admin-name">${d.name}</div>
+        <div class="dog-admin-meta">${d.breed||'Mixed'} · ${d.age||''} · ${d.gender||''}</div>
+        <div style="font-size:.73rem;font-weight:700;color:var(--b6);letter-spacing:.4px;text-transform:uppercase;margin-bottom:.5rem">Set Status:</div>
+        <div class="dog-status-row">
+          <button class="dog-st-btn ${d.status==='available'?'on-avail':''}" onclick="updateDogStatus(${d.id},'available',this)">🏠 Available</button>
+          <button class="dog-st-btn ${d.status==='sponsored'?'on-spon':''}"  onclick="updateDogStatus(${d.id},'sponsored',this)">💛 Sponsored</button>
+          <button class="dog-st-btn ${d.status==='adopted'?'on-adopt':''}"   onclick="updateDogStatus(${d.id},'adopted',this)">✅ Adopted</button>
+        </div>
+        <div style="margin:.5rem 0 .4rem;background:var(--b2);border-radius:8px;height:6px;overflow:hidden">
+          <div style="height:100%;background:linear-gradient(90deg,#27ae60,#66bb6a);width:${d.sponsor_pct||0}%;transition:width 1s"></div>
+        </div>
+        <div style="font-size:.72rem;color:var(--muted);font-weight:600;margin-bottom:.7rem">
+          ₹${parseFloat(d.sponsor_raised||0).toLocaleString('en-IN')} / ₹${parseFloat(d.sponsor_goal||5000).toLocaleString('en-IN')}
+        </div>
+        <div class="dog-action-row">
+          <button class="dog-action-btn hist" onclick="toggleSponHistory(${d.id})">📋 Sponsors</button>
+          <button class="dog-action-btn arch" onclick="promptDeleteDog(${d.id},'${d.name.replace(/'/g,'\\\'').replace(/"/g,'&quot;')}')">📦 Archive / Delete</button>
+        </div>
+      </div>
+      <!-- Sponsor history panel -->
+      <div class="spon-hist-panel" id="hist_${d.id}">
+        <div class="spon-hist-title">💛 Sponsor History for ${d.name}</div>
+        <div id="histBody_${d.id}"><div style="text-align:center;padding:1rem;color:var(--muted);font-size:.82rem">Loading…</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function updateDogStatus(id, status, btn) {
+  const dog = allDogsAdmin.find(d=>d.id===id);
+  const old = dog ? dog.status : '';
+  if (dog) dog.status = status;
+  renderDogsAdmin();
+  try {
+    const data = await apiPost(apiBase()+'dogs.php', {action:'update_status', dogId:id, status, token:adminToken});
+    showToast(data.success ? '✅ Status → ' + status : '❌ '+(data.message||'Failed'));
+    if (!data.success && dog) { dog.status = old; renderDogsAdmin(); }
+  } catch(e) { showToast('❌ Network error'); }
+}
+
+// ── ADD DOG ───────────────────────────────────────────────────────────────────
+function toggleAddDogPanel() {
+  const panel = document.getElementById('addDogPanel');
+  panel.classList.toggle('open');
+  document.getElementById('addDogToggleBtn').textContent = panel.classList.contains('open') ? '✕ Cancel' : '➕ Add New Dog';
+}
+async function submitAddDog() {
+  const name  = document.getElementById('ad_name').value.trim();
+  const breed = document.getElementById('ad_breed').value.trim();
+  const age   = document.getElementById('ad_age').value.trim();
+  const gender = document.getElementById('ad_gender').value;
+  const story = document.getElementById('ad_story').value.trim();
+  const goal  = parseFloat(document.getElementById('ad_goal').value) || 5000;
+  const vacc  = document.getElementById('ad_vacc').checked ? 1 : 0;
+  const neut  = document.getElementById('ad_neut').checked ? 1 : 0;
+  const gwd   = document.getElementById('ad_gwd').checked  ? 1 : 0;
+  const cfrom = document.getElementById('ad_cfrom').value;
+  const cto   = document.getElementById('ad_cto').value;
+
+  if (!name) { showToast('❌ Dog name is required'); return; }
+
+  const btn = document.querySelector('.add-dog-save');
+  btn.disabled = true; btn.textContent = 'Saving…';
+
+  try {
+    const data = await apiPost(apiBase()+'dogs.php', {action:'add_dog',name,breed,age,gender,story,sponsor_goal:goal,vaccinated:vacc,neutered:neut,good_with_dogs:gwd,color_from:cfrom,color_to:cto,token:adminToken});
+    btn.disabled = false; btn.textContent = '💾 Save Dog';
+    if (data.success) {
+      showToast('🐾 ' + name + ' added successfully!');
+      // Reset form
+      ['ad_name','ad_breed','ad_age','ad_story'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('ad_goal').value = '5000';
+      document.getElementById('ad_vacc').checked = false;
+      document.getElementById('ad_neut').checked = false;
+      document.getElementById('ad_gwd').checked  = true;
+      toggleAddDogPanel();
+      loadDogs();
+    } else {
+      showToast('❌ ' + (data.message || 'Failed to add dog'));
+    }
+  } catch(e) {
+    btn.disabled = false; btn.textContent = '💾 Save Dog';
+    showToast('❌ Network error');
+  }
+}
+
+// ── SPONSOR HISTORY ───────────────────────────────────────────────────────────
+const loadedHistories = {};
+async function toggleSponHistory(dogId) {
+  const panel = document.getElementById('hist_' + dogId);
+  if (!panel) return;
+  const isOpen = panel.classList.contains('open');
+  // Close all other panels
+  document.querySelectorAll('.spon-hist-panel.open').forEach(p => p.classList.remove('open'));
+  if (isOpen) return; // was open, just close
+
+  panel.classList.add('open');
+  if (loadedHistories[dogId]) return; // already loaded
+
+  try {
+    const data = await apiPost(apiBase()+'dogs.php', {action:'get_sponsors', dogId, token:adminToken});
+    loadedHistories[dogId] = true;
+    const bodyEl = document.getElementById('histBody_' + dogId);
+    if (!data.success) { bodyEl.innerHTML = '<div class="spon-hist-empty">❌ Could not load</div>'; return; }
+    const rows = data.sponsors || [];
+    if (!rows.length) { bodyEl.innerHTML = '<div class="spon-hist-empty">No sponsors yet for this dog.</div>'; return; }
+    const total = parseFloat(data.total || 0);
+    bodyEl.innerHTML = rows.map(s => {
+      const dt = new Date(s.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+      return `<div class="spon-hist-row">
+        <div style="flex:1">
+          <div class="spon-hist-name">${s.sponsor_name}</div>
+          <div class="spon-hist-meta">${dt} · Ref: ${s.ref||'—'}</div>
+          ${s.message ? '<div class="spon-hist-msg">"'+s.message+'"</div>' : ''}
+        </div>
+        <div class="spon-hist-amt">₹${parseFloat(s.amount).toLocaleString('en-IN')}</div>
+      </div>`;
+    }).join('') +
+    `<div class="spon-hist-total">Total raised: ₹${total.toLocaleString('en-IN')} from ${rows.length} sponsor${rows.length===1?'':'s'}</div>`;
+  } catch(e) {
+    document.getElementById('histBody_' + dogId).innerHTML = '<div class="spon-hist-empty">❌ Network error</div>';
+  }
+}
+
+// ── DELETE / ARCHIVE DOG ──────────────────────────────────────────────────────
+function promptDeleteDog(id, name) {
+  confirmDogId = id;
+  document.getElementById('confirmIcon').textContent  = '⚠️';
+  document.getElementById('confirmTitle').textContent = 'Remove ' + name + '?';
+  document.getElementById('confirmSub').textContent   = 'Archive keeps the record hidden but safe. Delete permanently removes the dog and all sponsor data.';
+  document.getElementById('confirmOv').classList.add('open');
+}
+function closeConfirm() {
+  document.getElementById('confirmOv').classList.remove('open');
+  confirmDogId = null;
+}
+async function confirmArchive() {
+  if (!confirmDogId) return;
+  const dogId = confirmDogId; // save before closeConfirm() nulls it
+  closeConfirm();
+  try {
+    const data = await apiPost(apiBase()+'dogs.php', {action:'delete_dog', dogId:dogId, archive:'true', token:adminToken});
+    showToast(data.success ? '📦 Dog archived' : '❌ ' + (data.message||'Failed'));
+    if (data.success) loadDogs();
+  } catch(e) { showToast('❌ Network error'); }
+}
+async function confirmDelete() {
+  if (!confirmDogId) return;
+  const dogId = confirmDogId; // save before closeConfirm() nulls it
+  closeConfirm();
+  try {
+    const data = await apiPost(apiBase()+'dogs.php', {action:'delete_dog', dogId:dogId, archive:'false', token:adminToken});
+    showToast(data.success ? '🗑️ Dog deleted' : '❌ ' + (data.message||'Failed'));
+    if (data.success) loadDogs();
+  } catch(e) { showToast('❌ Network error'); }
+}
+
+// ── RESERVATIONS ──────────────────────────────────────────────────────────────
+let allReservations = [], resFilter = 'all';
+function rv(r, col, alt) { const v=r[col]; if(v!==undefined&&v!==null&&v!=='')return v; if(alt){const v2=r[alt];if(v2!==undefined&&v2!==null&&v2!=='')return v2;} return ''; }
+async function loadReservations() {
+  document.getElementById('resList').innerHTML = '<div class="orders-empty"><p style="font-weight:600">Loading…</p></div>';
+  try {
+    const data = await apiPost(apiBase()+'admin.php?action=get_reservations', {token:adminToken});
+    if (!data.success) { document.getElementById('resList').innerHTML='<div class="orders-empty"><p style="color:#c0392b;font-weight:600">❌ '+(data.error||'Failed')+'</p></div>'; return; }
+    allReservations = data.reservations || [];
+    renderReservations();
+  } catch(e) { document.getElementById('resList').innerHTML='<div class="orders-empty"><p style="color:#c0392b;font-weight:600">❌ Network error</p></div>'; }
+}
+function renderReservations() {
+  const list = resFilter==='all' ? allReservations : allReservations.filter(r=>r.status===resFilter);
+  const byS  = s => allReservations.filter(r=>r.status===s).length;
+  document.getElementById('rStatTotal').textContent     = allReservations.length;
+  document.getElementById('rStatPending').textContent   = byS('pending');
+  document.getElementById('rStatConfirmed').textContent = byS('confirmed');
+  document.getElementById('rStatCancelled').textContent = byS('cancelled');
+  if (!list.length) { document.getElementById('resList').innerHTML='<div class="orders-empty"><div style="font-size:3rem;margin-bottom:.8rem">📅</div><p style="font-weight:600">No reservations found.</p></div>'; return; }
+  const STATUS = [{key:'pending',label:'🟠 Pending',cls:'st-preparing'},{key:'confirmed',label:'🔵 Confirmed',cls:'st-confirmed'},{key:'cancelled',label:'❌ Cancelled',cls:'st-cancelled'}];
+  document.getElementById('resList').innerHTML = list.map(r => {
+    const resDate=rv(r,'reservation_date','date'), resTime=rv(r,'reservation_time','time');
+    const guestCount=parseInt(rv(r,'guest_count','guests')||'2'), dogCount=parseInt(rv(r,'dog_count','dogs')||'0');
+    let dtDisplay='—';
+    if(resDate){try{dtDisplay=new Date(resDate+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});}catch(e){dtDisplay=resDate;}}
+    if(resTime){try{dtDisplay+=' · '+new Date('2000-01-01T'+resTime).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true});}catch(e){dtDisplay+=' · '+resTime;}}
+    const name=((r.first_name||'')+(r.last_name?' '+r.last_name:'')).trim()||r.user_name||'Guest';
+    const stCls=r.status==='confirmed'?'st-confirmed':r.status==='cancelled'?'st-cancelled':'st-preparing';
+    const stLabel=r.status==='confirmed'?'🔵 Confirmed':r.status==='cancelled'?'❌ Cancelled':'🟠 Pending';
+    const steps=STATUS.map(s=>`<button class="step-btn ${s.cls} ${r.status===s.key?'active':''}" onclick="updateResStatus(${r.id},'${s.key}',this)">${s.label}</button>`).join('');
+    const slotOpts=ALL_TIME_SLOTS.map(s=>`<option value="${s.val}" ${resTime===s.val?'selected':''}>${s.label}</option>`).join('');
+    const guestOpts=Array.from({length:10},(_,i)=>i+1).map(n=>`<option value="${n}" ${guestCount===n?'selected':''}>${n}</option>`).join('');
+    const dogOpts=Array.from({length:6},(_,i)=>i).map(n=>`<option value="${n}" ${dogCount===n?'selected':''}>${n}</option>`).join('');
+    return `<div class="order-card" id="rcard_${r.id}">
+      <div class="order-card-top">
+        <div><div class="order-id">${r.res_ref||'RES-'+r.id}</div><div class="order-user">${name} · ${r.phone||''}</div></div>
+        <div class="order-meta">📅 ${dtDisplay}</div>
+        <div><div class="order-total">👥 ${guestCount} guests · 🐶 ${dogCount} dogs</div></div>
+        <span class="order-status-badge ${stCls}">${stLabel}</span>
+      </div>
+      <div class="order-card-body">
+        <div class="order-items-list">${r.special_requests?'📝 '+r.special_requests:'<span style="color:#aaa">No special requests</span>'}</div>
+        <div style="font-size:.78rem;font-weight:700;color:var(--b6);text-transform:uppercase;letter-spacing:.4px;margin-bottom:.5rem">Update Status:</div>
+        <div class="status-stepper">${steps}</div>
+        <button onclick="toggleResEdit(${r.id})" style="margin-top:.8rem;padding:.45rem 1.1rem;border-radius:9px;border:2px solid var(--b4);background:#fff;font-size:.8rem;font-weight:700;cursor:pointer;color:var(--b6)">✏️ Edit Details</button>
+      </div>
+      <div class="res-edit-panel" id="redit_${r.id}">
+        <div style="font-size:.8rem;font-weight:800;color:var(--b7);margin-bottom:1rem;text-transform:uppercase;letter-spacing:.5px">✏️ Manually Edit Reservation</div>
+        <div class="res-edit-grid">
+          <div class="res-edit-field"><label>📅 Date</label><input type="date" id="redit_date_${r.id}" value="${resDate}"></div>
+          <div class="res-edit-field"><label>⏰ Time Slot</label><select id="redit_time_${r.id}">${slotOpts}</select></div>
+          <div class="res-edit-field"><label>👥 Guests</label><select id="redit_guests_${r.id}" style="min-width:80px">${guestOpts}</select></div>
+          <div class="res-edit-field"><label>🐶 Dogs</label><select id="redit_dogs_${r.id}" style="min-width:80px">${dogOpts}</select></div>
+        </div>
+        <button class="res-edit-save" onclick="saveResEdit(${r.id})">💾 Save Changes</button>
+        <button onclick="toggleResEdit(${r.id})" style="margin-left:.6rem;padding:.6rem 1rem;border-radius:10px;border:2px solid var(--b3);background:#fff;font-size:.85rem;font-weight:700;cursor:pointer;color:var(--muted)">Cancel</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleResEdit(id) { const p=document.getElementById('redit_'+id); if(p) p.classList.toggle('open'); }
+async function saveResEdit(id) {
+  const date=document.getElementById('redit_date_'+id)?.value||'', time=document.getElementById('redit_time_'+id)?.value||'';
+  const guests=parseInt(document.getElementById('redit_guests_'+id)?.value||'2'), dogs=parseInt(document.getElementById('redit_dogs_'+id)?.value||'0');
+  if(!date||!time){showToast('❌ Please select a date and time');return;}
+  const btn=document.querySelector('#redit_'+id+' .res-edit-save');
+  if(btn){btn.disabled=true;btn.textContent='Saving…';}
+  try {
+    const data=await apiPost(apiBase()+'reservations.php',{action:'update_reservation',id,reservation_date:date,reservation_time:time,guest_count:guests,dog_count:dogs,token:adminToken});
+    if(btn){btn.disabled=false;btn.textContent='💾 Save Changes';}
+    if(data.success){const r=allReservations.find(x=>x.id===id);if(r){r.reservation_date=date;r.date=date;r.reservation_time=time;r.time=time;r.guest_count=guests;r.guests=guests;r.dog_count=dogs;r.dogs=dogs;}renderReservations();showToast('✅ Reservation updated!');}
+    else showToast('❌ '+(data.message||'Failed'));
+  } catch(e){if(btn){btn.disabled=false;btn.textContent='💾 Save Changes';}showToast('❌ Network error');}
+}
+function filterRes(f, btn) { resFilter=f; document.querySelectorAll('#tabReservations .orders-filter .of-btn').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); renderReservations(); }
+async function updateResStatus(id, status, btn) {
+  const res=allReservations.find(r=>r.id===id); const old=res?res.status:''; if(res)res.status=status;
+  const card=document.getElementById('rcard_'+id);
+  if(card){const badge=card.querySelector('.order-status-badge');const labels={pending:'🟠 Pending',confirmed:'🔵 Confirmed',cancelled:'❌ Cancelled'};if(badge){badge.className='order-status-badge '+(status==='confirmed'?'st-confirmed':status==='cancelled'?'st-cancelled':'st-preparing');badge.textContent=labels[status]||status;}card.querySelectorAll('.step-btn').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
+  const byS=s=>allReservations.filter(r=>r.status===s).length;
+  document.getElementById('rStatPending').textContent=byS('pending');document.getElementById('rStatConfirmed').textContent=byS('confirmed');document.getElementById('rStatCancelled').textContent=byS('cancelled');
+  try {
+    const data=await apiPost(apiBase()+'admin.php?action=update_reservation_status',{id,status,token:adminToken});
+    if(data.success)showToast('✅ Reservation '+status+'!');
+    else{if(res)res.status=old;renderReservations();showToast('❌ '+(data.error||'Failed'));}
+  } catch(e){showToast('❌ Network error');}
+}
+
+// ── LOGIN ─────────────────────────────────────────────────────────────────────
+async function doAdminLogin() {
+  const username=document.getElementById('adminUser').value.trim();
+  const password=document.getElementById('adminPwd').value.trim();
+  const btn=document.getElementById('loginBtn'), errEl=document.getElementById('loginErr');
+  if(!username||!password){errEl.textContent='Enter username and password.';errEl.style.display='block';return;}
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>Signing in…'; errEl.style.display='none';
+  try {
+    const data=await apiPost(apiBase()+'admin.php?action=login',{username,password});
+    if(data.success){
+      adminToken=data.token||'';
+      sessionStorage.setItem('pbAdminAuth','1');
+      sessionStorage.setItem('pbAdminToken',adminToken);
+      sessionStorage.setItem('pbAdminUser',data.username||username);
+      document.getElementById('loginScreen').style.display='none';
+      document.getElementById('adminPanel').style.display='block';
+      document.getElementById('adminNavSub').textContent='Logged in as '+username;
+      loadState();
+    } else { errEl.textContent=data.error||'Invalid credentials.'; errEl.style.display='block'; document.getElementById('adminPwd').value=''; }
+  } catch(e){ errEl.textContent='Connection error. Is XAMPP running?'; errEl.style.display='block'; }
+  btn.disabled=false; btn.innerHTML='🔐 Sign In to Admin';
+}
+function adminLogout() { sessionStorage.removeItem('pbAdminAuth'); sessionStorage.removeItem('pbAdminToken'); location.reload(); }
+document.getElementById('adminPwd').addEventListener('keydown', e => { if(e.key==='Enter') doAdminLogin(); });
+document.getElementById('adminUser').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('adminPwd').focus(); });
+if (sessionStorage.getItem('pbAdminAuth')==='1') {
+  adminToken=sessionStorage.getItem('pbAdminToken')||'';
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('adminPanel').style.display='block';
+  document.getElementById('adminNavSub').textContent='Logged in as '+(sessionStorage.getItem('pbAdminUser')||'Admin');
+  loadState();
+}
+</script>
+</body></html>

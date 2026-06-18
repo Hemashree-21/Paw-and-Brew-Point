@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Order Confirmed — Paw and Brew Point</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="nav"></div>
+<div class="confirm-wrap">
+  <div class="confirm-card">
+    <span class="confirm-em">🎉</span>
+    <div class="confirm-title">Order Confirmed!</div>
+    <p class="confirm-sub">Your order has been placed. Our team will get it ready shortly. Thank you for supporting our rescue mission!</p>
+    <div class="confirm-id" id="confId">Loading...</div>
+    <div class="confirm-pts" id="confPts">+0 Brew Points Earned 🌟</div>
+    <div class="confirm-coupon" id="confDiscount" style="display:none;background:linear-gradient(135deg,#27ae60,#1e8449);color:#fff;border-radius:12px;padding:.5rem 1.2rem;font-weight:700;font-size:.9rem;margin:.4rem 0"></div>
+    <div class="confirm-coupon" id="confCoupon" style="display:none">🎟️ New Coupon Unlocked!</div>
+    <div style="display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap">
+      <a class="btn-p" href="menu.html">Order More ☕</a>
+      <a class="btn-sec" id="trackBtn" href="ordertrack.html">Track Order 🛒</a>
+      <a class="btn-sec" href="yourprofile.html">View Profile 🐾</a>
+    </div>
+  </div>
+</div>
+<div id="footer"></div>
+<div id="toast" class="toast"></div>
+<script src="shared.js"></script>
+<script>
+document.getElementById('nav').innerHTML=buildNav('');
+document.getElementById('footer').innerHTML=buildFooter();
+const lo=JSON.parse(localStorage.getItem('pbLastOrder')||'null');
+if(lo){
+  document.getElementById('confId').textContent='Order ID: '+lo.id;
+  document.getElementById('confPts').textContent='+'+lo.sub+' Brew Points Earned 🌟';
+  // Set track button href with order ref
+  const trackBtn = document.getElementById('trackBtn');
+  if(trackBtn && lo.id) trackBtn.href = 'ordertrack.html?ref=' + encodeURIComponent(lo.id);
+  if(lo.discAmt && lo.discAmt>0){
+    const discEl=document.getElementById('confDiscount');
+    if(discEl){discEl.style.display='inline-block';discEl.textContent='🏅 Tier Discount Applied — You saved ₹'+lo.discAmt+'!';}
+  }
+  if(lo.couponUnlocked){document.getElementById('confCoupon').style.display='inline-block';}
+  localStorage.removeItem('pbLastOrder');
+}else{
+  document.getElementById('confId').textContent='Order Placed Successfully';
+}
+</script>
+</body></html>

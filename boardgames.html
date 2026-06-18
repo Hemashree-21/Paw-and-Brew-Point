@@ -1,0 +1,123 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Board Games — Paw and Brew Point</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="nav"></div>
+<div style="padding-top:65px">
+<div class="menu-hero" style="background:linear-gradient(135deg,#2e1600,#4e2e10)">
+  <span class="sec-lbl" style="color:#c4a07a">🎲 Sip, Play &amp; Wag</span>
+  <h2 class="sec-title" style="color:#fdf6ee;margin:.4rem 0">Board Games Lounge</h2>
+  <p style="color:#ddc4a0;font-size:1rem;font-weight:600">₹60/hr per game · Free with orders above ₹500</p>
+</div>
+<section class="sec"><div class="con">
+  <div style="background:var(--b2);border-radius:18px;padding:1.5rem 2rem;margin-bottom:2.5rem;border:2px solid var(--b4);display:flex;gap:2.5rem;flex-wrap:wrap;justify-content:center">
+    <div style="text-align:center"><div class="hs-num">₹60</div><div class="hs-lbl">Per Hour / Game</div></div>
+    <div style="text-align:center"><div class="hs-num">FREE</div><div class="hs-lbl">With ₹500+ Order</div></div>
+    <div style="text-align:center"><div class="hs-num">12</div><div class="hs-lbl">Games Available</div></div>
+    <div style="text-align:center"><div class="hs-num">🏆</div><div class="hs-lbl">Sunday Tournaments</div></div>
+  </div>
+  <div class="bg-grid">
+    <div class="bg-card reveal"><div class="bg-card-header" style="background:linear-gradient(135deg,#1a237e,#283593)"><span class="bg-em">♟️</span><div class="bg-name">Chess</div></div><div class="bg-card-body"><p class="bg-desc">The timeless battle of strategy and wit.</p><div class="bg-tags"><span class="bg-tag">2 Players</span><span class="bg-tag">All Ages</span><span class="bg-avail">✓ Available</span></div><div class="bg-price-row"><div><div class="bg-price-lbl">Per Hour</div><div class="bg-price-val">₹60</div><div class="bg-price-note">FREE with ₹500+ order</div></div><button class="bg-book-btn" onclick="bookGame('Chess','♟️')">Book Now</button></div></div></div>
+    <div class="bg-card reveal"><div class="bg-card-header" style="background:linear-gradient(135deg,#b71c1c,#c62828)"><span class="bg-em">🃏</span><div class="bg-name">Uno</div></div><div class="bg-card-body"><p class="bg-desc">Fast, fun and wildly unpredictable!</p><div class="bg-tags"><span class="bg-tag">2–10 Players</span><span class="bg-tag">Family</span><span class="bg-avail">✓ Available</span></div><div class="bg-price-row"><div><div class="bg-price-lbl">Per Hour</div><div class="bg-price-val">₹60</div><div class="bg-price-note">FREE with ₹500+ order</div></div><button class="bg-book-btn" onclick="bookGame('Uno','🃏')">Book Now</button></div></div></div>
+    <div class="bg-card reveal"><div class="bg-card-header" style="background:linear-gradient(135deg,#e65100,#bf360c)"><span class="bg-em">🏗️</span><div class="bg-name">Jenga</div></div><div class="bg-card-body"><p class="bg-desc">Pull blocks without toppling the tower.</p><div class="bg-tags"><span class="bg-tag">2+ Players</span><span class="bg-tag">Thrilling</span><span class="bg-avail">✓ Available</span></div><div class="bg-price-row"><div><div class="bg-price-lbl">Per Hour</div><div class="bg-price-val">₹60</div><div class="bg-price-note">FREE with ₹500+ order</div></div><button class="bg-book-btn" onclick="bookGame('Jenga','🏗️')">Book Now</button></div></div></div>
+    <div class="bg-card reveal"><div class="bg-card-header" style="background:linear-gradient(135deg,#1b5e20,#2e7d32)"><span class="bg-em">📝</span><div class="bg-name">Scrabble</div></div><div class="bg-card-body"><p class="bg-desc">Build words, score big!</p><div class="bg-tags"><span class="bg-tag">2–4 Players</span><span class="bg-tag">Word Game</span><span class="bg-avail">✓ Available</span></div><div class="bg-price-row"><div><div class="bg-price-lbl">Per Hour</div><div class="bg-price-val">₹60</div><div class="bg-price-note">FREE with ₹500+ order</div></div><button class="bg-book-btn" onclick="bookGame('Scrabble','📝')">Book Now</button></div></div></div>
+    <div class="bg-card reveal"><div class="bg-card-header" style="background:linear-gradient(135deg,#4a148c,#6a1b9a)"><span class="bg-em">🎨</span><div class="bg-name">Pictionary</div></div><div class="bg-card-body"><p class="bg-desc">Draw clues and guess before time runs out.</p><div class="bg-tags"><span class="bg-tag">4+ Players</span><span class="bg-tag">Creative</span><span class="bg-avail">✓ Available</span></div><div class="bg-price-row"><div><div class="bg-price-lbl">Per Hour</div><div class="bg-price-val">₹60</div><div class="bg-price-note">FREE with ₹500+ order</div></div><button class="bg-book-btn" onclick="bookGame('Pictionary','🎨')">Book Now</button></div></div></div>
+    <div class="bg-card reveal"><div class="bg-card-header" style="background:linear-gradient(135deg,#006064,#00838f)"><span class="bg-em">🐍</span><div class="bg-name">Snakes &amp; Ladders</div></div><div class="bg-card-body"><p class="bg-desc">Luck-based fun for all ages!</p><div class="bg-tags"><span class="bg-tag">2–6 Players</span><span class="bg-tag">Classic</span><span class="bg-avail">✓ Available</span></div><div class="bg-price-row"><div><div class="bg-price-lbl">Per Hour</div><div class="bg-price-val">₹60</div><div class="bg-price-note">FREE with ₹500+ order</div></div><button class="bg-book-btn" onclick="bookGame('Snakes & Ladders','🐍')">Book Now</button></div></div></div>
+    <div class="bg-card reveal"><div class="bg-card-header" style="background:linear-gradient(135deg,#33691e,#558b2f)"><span class="bg-em">🔍</span><div class="bg-name">Cluedo</div></div><div class="bg-card-body"><p class="bg-desc">Solve the mystery! Sherlock mode ON.</p><div class="bg-tags"><span class="bg-tag">3–6 Players</span><span class="bg-tag">Mystery</span><span class="bg-avail">✓ Available</span></div><div class="bg-price-row"><div><div class="bg-price-lbl">Per Hour</div><div class="bg-price-val">₹60</div><div class="bg-price-note">FREE with ₹500+ order</div></div><button class="bg-book-btn" onclick="bookGame('Cluedo','🔍')">Book Now</button></div></div></div>
+    <div class="bg-card reveal"><div class="bg-card-header" style="background:linear-gradient(135deg,#880e4f,#ad1457)"><span class="bg-em">💣</span><div class="bg-name">Taboo</div></div><div class="bg-card-body"><p class="bg-desc">Race the buzzer without saying forbidden words!</p><div class="bg-tags"><span class="bg-tag">4+ Players</span><span class="bg-tag">Fast-Paced</span><span class="bg-avail">✓ Available</span></div><div class="bg-price-row"><div><div class="bg-price-lbl">Per Hour</div><div class="bg-price-val">₹60</div><div class="bg-price-note">FREE with ₹500+ order</div></div><button class="bg-book-btn" onclick="bookGame('Taboo','💣')">Book Now</button></div></div></div>
+    <div class="bg-card reveal"><div class="bg-card-header" style="background:linear-gradient(135deg,#0d47a1,#1565c0)"><span class="bg-em">🎭</span><div class="bg-name">Codenames</div></div><div class="bg-card-body"><p class="bg-desc">Strategy meets deduction.</p><div class="bg-tags"><span class="bg-tag">4–8 Players</span><span class="bg-tag">Team Game</span><span class="bg-avail">✓ Available</span></div><div class="bg-price-row"><div><div class="bg-price-lbl">Per Hour</div><div class="bg-price-val">₹60</div><div class="bg-price-note">FREE with ₹500+ order</div></div><button class="bg-book-btn" onclick="bookGame('Codenames','🎭')">Book Now</button></div></div></div>
+    <div class="bg-card reveal"><div class="bg-card-header" style="background:linear-gradient(135deg,#37474f,#546e7a)"><span class="bg-em">🐺</span><div class="bg-name">Werewolf</div></div><div class="bg-card-body"><p class="bg-desc">Trust no one! Ultimate social deduction.</p><div class="bg-tags"><span class="bg-tag">6–15 Players</span><span class="bg-tag">Social</span><span class="bg-avail">✓ Available</span></div><div class="bg-price-row"><div><div class="bg-price-lbl">Per Hour</div><div class="bg-price-val">₹60</div><div class="bg-price-note">FREE with ₹500+ order</div></div><button class="bg-book-btn" onclick="bookGame('Werewolf','🐺')">Book Now</button></div></div></div>
+    <div class="bg-card reveal"><div class="bg-card-header" style="background:linear-gradient(135deg,#bf360c,#d84315)"><span class="bg-em">🎯</span><div class="bg-name">Sequence</div></div><div class="bg-card-body"><p class="bg-desc">Strategy meets luck.</p><div class="bg-tags"><span class="bg-tag">2–6 Players</span><span class="bg-tag">Strategy</span><span class="bg-avail">✓ Available</span></div><div class="bg-price-row"><div><div class="bg-price-lbl">Per Hour</div><div class="bg-price-val">₹60</div><div class="bg-price-note">FREE with ₹500+ order</div></div><button class="bg-book-btn" onclick="bookGame('Sequence','🎯')">Book Now</button></div></div></div>
+    <div class="bg-card reveal"><div class="bg-card-header" style="background:linear-gradient(135deg,#4e2e10,#7a5230)"><span class="bg-em">🎲</span><div class="bg-name">Ludo Championship</div></div><div class="bg-card-body"><p class="bg-desc">Café-edition Ludo with giant boards!</p><div class="bg-tags"><span class="bg-tag">2–4 Players</span><span class="bg-tag">Café Favourite</span><span class="bg-avail">✓ Available</span></div><div class="bg-price-row"><div><div class="bg-price-lbl">Per Hour</div><div class="bg-price-val">₹60</div><div class="bg-price-note">FREE with ₹500+ order</div></div><button class="bg-book-btn" onclick="bookGame('Ludo Championship','🎲')">Book Now</button></div></div></div>
+  </div>
+</div></section>
+</div>
+
+<div class="modal-ov" id="gameModal">
+  <div class="game-modal">
+    <button class="modal-close" onclick="document.getElementById('gameModal').classList.remove('open')">✕</button>
+    <div class="game-modal-header">
+      <span class="game-modal-em" id="gEm">🎲</span>
+      <div class="game-modal-title" id="gTitle">Game</div>
+      <div class="game-modal-sub">Pre-reserve your game table</div>
+    </div>
+    <div class="ai"><label>📅 Date</label><input type="date" id="gDate"></div>
+    <div class="ai"><label>⏰ Select Time Slot</label>
+      <div class="game-slots">
+        <button class="slot-btn" onclick="pickSlot(this)">10:00 AM</button><button class="slot-btn" onclick="pickSlot(this)">11:00 AM</button>
+        <button class="slot-btn" onclick="pickSlot(this)">12:00 PM</button><button class="slot-btn" onclick="pickSlot(this)">01:00 PM</button>
+        <button class="slot-btn" onclick="pickSlot(this)">02:00 PM</button><button class="slot-btn" onclick="pickSlot(this)">03:00 PM</button>
+        <button class="slot-btn" onclick="pickSlot(this)">04:00 PM</button><button class="slot-btn" onclick="pickSlot(this)">05:00 PM</button>
+        <button class="slot-btn" onclick="pickSlot(this)">06:00 PM</button><button class="slot-btn" onclick="pickSlot(this)">07:00 PM</button>
+        <button class="slot-btn" onclick="pickSlot(this)">08:00 PM</button><button class="slot-btn" onclick="pickSlot(this)">08:30 PM</button>
+      </div>
+    </div>
+    <div class="ai"><label>👥 Players</label><select id="gPlayers"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7+</option></select></div>
+    <div class="ai"><label>⏱ Duration</label><select id="gDur"><option value="1">1 hour — ₹60</option><option value="2">2 hours — ₹120</option><option value="3">3 hours — ₹180</option></select></div>
+    <div class="ai"><label>📝 Notes (optional)</label><input type="text" id="gNotes" placeholder="Birthday, tournament..."></div>
+    <div class="game-confirm-banner" id="gConfirm"></div>
+    <button class="btn-full" id="gameBtn" style="margin-top:.8rem" onclick="confirmGame()">Pre-Reserve Table 🎲</button>
+    <p style="text-align:center;margin-top:.6rem;font-size:.78rem;color:var(--muted)">Slot held for 15 mins from arrival · Pay at counter</p>
+  </div>
+</div>
+
+<div id="footer"></div>
+<div id="toast" class="toast"></div>
+<script src="shared.js"></script>
+<script>
+document.getElementById('nav').innerHTML = buildNav('boardgames.html');
+document.getElementById('footer').innerHTML = buildFooter();
+let gSlot = '', gName = '', gEmoji = '';
+
+function bookGame(name, em) {
+  if (!getUser()) { showToast('🔐 Sign in to book a game'); window.location.href = 'login.html'; return; }
+  gName = name; gEmoji = em; gSlot = '';
+  document.getElementById('gEm').textContent = em;
+  document.getElementById('gTitle').textContent = name;
+  document.getElementById('gDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('gDate').min = new Date().toISOString().split('T')[0];
+  document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('on'));
+  document.getElementById('gConfirm').classList.remove('show');
+  document.getElementById('gConfirm').textContent = '';
+  document.getElementById('gameModal').classList.add('open');
+}
+function pickSlot(b) {
+  document.querySelectorAll('.slot-btn').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); gSlot = b.textContent;
+}
+
+async function confirmGame() {
+  const dt = document.getElementById('gDate').value;
+  if (!dt) { showToast('Please select a date'); return; }
+  if (!gSlot) { showToast('Please select a time slot'); return; }
+  const dur = parseInt(document.getElementById('gDur').value);
+  const pl = document.getElementById('gPlayers').value;
+
+  const btn = document.getElementById('gameBtn');
+  btn.disabled = true; btn.textContent = 'Reserving…';
+
+  const res = await pbFetch('games.php?action=book', {
+    gameName: gName, gameEmoji: gEmoji,
+    date: dt, timeSlot: gSlot,
+    players: pl, duration: dur,
+    notes: document.getElementById('gNotes').value,
+  });
+
+  btn.disabled = false; btn.textContent = 'Pre-Reserve Table 🎲';
+
+  if (!res.success) { showToast('❌ ' + res.message); return; }
+
+  const d = res.data;
+  const c = document.getElementById('gConfirm');
+  c.innerHTML = `🎉 <strong>Reserved!</strong> ${gName} · ${dt} at ${gSlot} · ${pl} players · ${dur}hr — ₹${d.amount}<br><small>Ref: ${d.ref} · Pay at counter · Free with ₹500+ order</small>`;
+  c.classList.add('show');
+  showToast('🎲 ' + gName + ' pre-reserved for ' + gSlot + '!');
+}
+
+window.addEventListener('click', e => {
+  if (e.target === document.getElementById('gameModal')) document.getElementById('gameModal').classList.remove('open');
+});
+</script>
+</body></html>

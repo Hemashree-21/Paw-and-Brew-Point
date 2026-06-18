@@ -1,0 +1,128 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Donate — Paw and Brew Point</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="nav"></div>
+<div style="padding-top:65px">
+<div class="menu-hero" style="background:linear-gradient(135deg,var(--b6),var(--b8));color:#fff">
+  <span class="sec-lbl" style="color:#c4a07a">Every Rupee Saves a Life</span>
+  <h2 class="sec-title" style="color:#fdf6ee;margin:.4rem 0">Donate to Our Cause 🐾</h2>
+  <p style="color:#ddc4a0;font-size:1rem;font-weight:600">Support our rescued dogs — food, shelter, medical care &amp; love</p>
+</div>
+<section class="sec"><div class="con">
+  <div class="don-grid">
+    <div class="reveal">
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--b8);margin-bottom:.5rem;font-weight:700">Make a Donation</h3>
+      <p style="color:var(--muted);margin-bottom:1.5rem;font-size:.95rem">100% of your donation goes directly to rescue dog care.</p>
+      <p style="font-size:.8rem;font-weight:700;color:var(--b6);margin-bottom:.6rem;letter-spacing:.5px;text-transform:uppercase">Select Amount</p>
+      <div class="amt-grid">
+        <div class="amt-btn" onclick="selectAmt(100,this)"><div class="amt-val">₹100</div><div class="amt-desc">Dog food for a day</div></div>
+        <div class="amt-btn" onclick="selectAmt(250,this)"><div class="amt-val">₹250</div><div class="amt-desc">Vaccination dose</div></div>
+        <div class="amt-btn on" onclick="selectAmt(500,this)"><div class="amt-val">₹500</div><div class="amt-desc">Weekly care pack</div></div>
+        <div class="amt-btn" onclick="selectAmt(1000,this)"><div class="amt-val">₹1,000</div><div class="amt-desc">Monthly sponsor</div></div>
+        <div class="amt-btn" onclick="selectAmt(2500,this)"><div class="amt-val">₹2,500</div><div class="amt-desc">Surgery fund</div></div>
+        <div class="amt-btn" onclick="selectAmt(5000,this)"><div class="amt-val">₹5,000</div><div class="amt-desc">Rescue a dog</div></div>
+      </div>
+      <div class="fg"><label>Or Enter Custom Amount (₹)</label><input id="customAmt" type="number" placeholder="Enter amount in ₹" min="10" oninput="selectedAmt=parseInt(this.value)||0;document.querySelectorAll('.amt-btn').forEach(b=>b.classList.remove('on'))"></div>
+      <p style="font-size:.8rem;font-weight:700;color:var(--b6);margin-bottom:.6rem;letter-spacing:.5px;text-transform:uppercase">Payment Method</p>
+      <div class="pay-btns">
+        <button class="pay-btn on" onclick="selPay(this)">📱 UPI</button>
+        <button class="pay-btn" onclick="selPay(this)">💳 Card</button>
+        <button class="pay-btn" onclick="selPay(this)">🏦 Net Banking</button>
+        <button class="pay-btn" onclick="selPay(this)">💵 Cash</button>
+      </div>
+      <div class="fg"><label>Your Name</label><input id="donName" type="text" placeholder="Priya Sharma"></div>
+      <div class="fg"><label>Email (for receipt)</label><input id="donEmail" type="email" placeholder="you@gmail.com"></div>
+      <div class="fg"><label>Message (optional)</label><input id="donMsg" type="text" placeholder="In memory of Bruno, our first rescue..."></div>
+      <button class="btn-full" id="donBtn" onclick="completeDonation()">Donate Now 🐾</button>
+      <p style="text-align:center;margin-top:.8rem;font-size:.8rem;color:var(--muted)">🔒 Secure payment · Tax receipt provided · 80G eligible</p>
+    </div>
+    <div class="reveal">
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--b8);margin-bottom:1rem;font-weight:700">Your Impact</h3>
+      <div class="don-impacts">
+        <div class="di"><div class="di-em">🍽️</div><div><div class="di-t">₹100 — Feed a dog for a day</div><div class="di-s">Nutritious meals tailored to each dog's needs</div></div></div>
+        <div class="di"><div class="di-em">💉</div><div><div class="di-t">₹250 — One vaccination dose</div><div class="di-s">Protect against rabies, parvovirus, distemper</div></div></div>
+        <div class="di"><div class="di-em">🏥</div><div><div class="di-t">₹500 — Weekly care pack</div><div class="di-s">Food, grooming, basic health check for one dog</div></div></div>
+        <div class="di"><div class="di-em">❤️</div><div><div class="di-t">₹1,000 — Monthly sponsor</div><div class="di-s">Sponsor a rescue dog's full monthly care</div></div></div>
+        <div class="di"><div class="di-em">🔬</div><div><div class="di-t">₹2,500 — Surgery fund</div><div class="di-s">Help cover emergency or corrective surgeries</div></div></div>
+        <div class="di"><div class="di-em">🏠</div><div><div class="di-t">₹5,000 — Rescue a dog</div><div class="di-s">Fund an entire rescue operation from street to safety</div></div></div>
+      </div>
+      <div style="background:linear-gradient(135deg,var(--b6),var(--b8));border-radius:16px;padding:1.5rem;color:#fff;margin-top:1.5rem">
+        <div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;margin-bottom:.5rem">🌟 120+ Dogs Rescued</div>
+        <p style="font-size:.9rem;opacity:.88;line-height:1.7">Since 2021, your generosity has helped us rescue, rehabilitate, and rehome over 120 dogs from the streets of Bengaluru.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+</div>
+
+<div class="modal-ov" id="donModal">
+  <div class="modal">
+    <div style="text-align:center;padding:1rem 0">
+      <div style="font-size:4rem;margin-bottom:1rem">🐾</div>
+      <h3 class="modal-title">Thank You!</h3>
+      <p class="modal-sub" id="donSuccessMsg">Your donation has been received. You're helping save lives!</p>
+      <div style="background:var(--b2);border-radius:12px;padding:.8rem 1.2rem;font-weight:700;color:var(--b6);margin-bottom:1rem" id="donRef"></div>
+      <button class="btn-full" onclick="document.getElementById('donModal').classList.remove('open')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="footer"></div>
+<div id="toast" class="toast"></div>
+<script src="shared.js"></script>
+<script>
+document.getElementById('nav').innerHTML = buildNav('donate.html');
+document.getElementById('footer').innerHTML = buildFooter();
+let selectedAmt = 500;
+
+// Pre-fill if logged in
+const u = getUser();
+if (u) {
+  document.getElementById('donName').value = u.userName || '';
+  document.getElementById('donEmail').value = u.email || '';
+}
+
+function selectAmt(a, btn) { selectedAmt = a; document.querySelectorAll('.amt-btn').forEach(b => b.classList.remove('on')); btn.classList.add('on'); document.getElementById('customAmt').value = ''; }
+function selPay(btn) { document.querySelectorAll('.pay-btn').forEach(b => b.classList.remove('on')); btn.classList.add('on'); }
+function setE(el, msg) { el.classList.add('err'); let s = el.parentNode.querySelector('.field-err'); if (!s) { s = document.createElement('span'); s.className = 'field-err'; el.parentNode.appendChild(s); } s.textContent = msg; }
+function clrE(el) { el.classList.remove('err'); const s = el.parentNode.querySelector('.field-err'); if (s) s.remove(); }
+
+async function completeDonation() {
+  const custom = parseInt(document.getElementById('customAmt').value) || 0;
+  const amt = custom || selectedAmt;
+  const nm = document.getElementById('donName'), em = document.getElementById('donEmail');
+  [nm, em].forEach(clrE); let ok = true;
+  if (!amt || amt < 10) { showToast('Please select or enter a donation amount'); return; }
+  if (!nm.value.trim()) { setE(nm, 'Name required'); ok = false; }
+  if (!/\S+@\S+\.\S+/.test(em.value.trim())) { setE(em, 'Valid email required'); ok = false; }
+  if (!ok) return;
+
+  const btn = document.getElementById('donBtn');
+  btn.disabled = true; btn.textContent = 'Processing…';
+
+  const payBtn = document.querySelector('.pay-btn.on');
+  const res = await pbFetch('donations.php?action=donate', {
+    donorName:     nm.value.trim(),
+    donorEmail:    em.value.trim(),
+    amount:        amt,
+    paymentMethod: payBtn ? payBtn.textContent.trim().split(' ').pop().toLowerCase() : 'upi',
+    message:       document.getElementById('donMsg').value.trim(),
+  });
+
+  btn.disabled = false; btn.textContent = 'Donate Now 🐾';
+
+  if (!res.success) { showToast('❌ ' + res.message); return; }
+
+  const d = res.data;
+  document.getElementById('donSuccessMsg').textContent = `₹${amt} donated by ${nm.value.trim()}. Your kindness helps save rescue dogs!`;
+  document.getElementById('donRef').textContent = 'Receipt Ref: ' + d.ref + ' · 80G eligible';
+  document.getElementById('donModal').classList.add('open');
+  showToast('🐾 Thank you! ₹' + amt + ' donated!');
+}
+
+window.addEventListener('click', e => { if (e.target === document.getElementById('donModal')) document.getElementById('donModal').classList.remove('open'); });
+</script>
+</body></html>

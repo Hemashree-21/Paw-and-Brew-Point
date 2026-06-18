@@ -1,0 +1,294 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Track Order — Paw and Brew Point</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.track-hero{background:linear-gradient(135deg,#2e1600,#4e2e10);padding:3.5rem 1.5rem 2.5rem;text-align:center;}
+.track-wrap{max-width:680px;margin:0 auto;padding:2rem 1.2rem 4rem;}
+.track-search{background:#fff;border-radius:18px;padding:2rem;box-shadow:0 4px 24px rgba(46,22,0,.10);margin-bottom:2rem;border:2px solid var(--b3);}
+.track-search h3{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--b8);margin-bottom:.4rem;}
+.track-search p{color:var(--muted);font-size:.9rem;margin-bottom:1.2rem;}
+.ts-row{display:flex;gap:.8rem;}
+.ts-row input{flex:1;padding:.85rem 1.1rem;border:2px solid var(--b3);border-radius:12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:1rem;font-weight:600;color:var(--text);background:var(--b1);outline:none;transition:border-color .2s;}
+.ts-row input:focus{border-color:var(--b5);}
+.ts-row button{padding:.85rem 1.6rem;background:linear-gradient(135deg,#4e2e10,#2e1600);color:#fff;border:none;border-radius:12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;white-space:nowrap;}
+
+.track-card{background:#fff;border-radius:18px;padding:2rem;box-shadow:0 4px 24px rgba(46,22,0,.10);border:2px solid var(--b3);}
+.track-ref{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--b8);margin-bottom:.3rem;}
+.track-meta{color:var(--muted);font-size:.85rem;font-weight:500;margin-bottom:2rem;}
+
+/* Status steps */
+.steps{display:flex;align-items:flex-start;justify-content:space-between;position:relative;margin:1.5rem 0 2rem;}
+.steps::before{content:'';position:absolute;top:22px;left:10%;right:10%;height:3px;background:var(--b3);border-radius:3px;z-index:0;}
+.steps-fill{position:absolute;top:22px;left:10%;height:3px;background:linear-gradient(90deg,#27ae60,#2ecc71);border-radius:3px;z-index:1;transition:width 1s ease;}
+.step{display:flex;flex-direction:column;align-items:center;gap:.5rem;z-index:2;flex:1;}
+.step-dot{width:44px;height:44px;border-radius:50%;background:var(--b2);border:3px solid var(--b3);display:flex;align-items:center;justify-content:center;font-size:1.2rem;transition:all .4s;position:relative;}
+.step.done .step-dot{background:linear-gradient(135deg,#27ae60,#1e8449);border-color:#27ae60;color:#fff;transform:scale(1.1);}
+.step.active .step-dot{background:linear-gradient(135deg,#f39c12,#e67e22);border-color:#f39c12;color:#fff;transform:scale(1.15);box-shadow:0 0 0 5px rgba(243,156,18,.2);}
+.step-lbl{font-size:.72rem;font-weight:700;color:var(--muted);text-align:center;letter-spacing:.3px;text-transform:uppercase;}
+.step.done .step-lbl,.step.active .step-lbl{color:var(--b7);}
+
+.cancelled-banner{background:#fff0f0;border:2px solid #f5c6c6;border-radius:14px;padding:1.2rem 1.5rem;display:flex;gap:1rem;align-items:center;margin-bottom:1rem;}
+.status-pill{display:inline-block;padding:.35rem 1rem;border-radius:20px;font-size:.8rem;font-weight:800;letter-spacing:.3px;text-transform:uppercase;}
+.pill-confirmed{background:#e3f2fd;color:#1565c0;}
+.pill-preparing{background:#fff8e1;color:#f57f17;}
+.pill-ready{background:#e8f5e9;color:#1b5e20;}
+.pill-completed{background:#e8f5e9;color:#1b5e20;}
+.pill-cancelled{background:#ffebee;color:#c62828;}
+
+.eta-box{background:linear-gradient(135deg,var(--b2),var(--b3));border-radius:14px;padding:1.2rem 1.5rem;margin:1.2rem 0;display:flex;align-items:center;gap:1rem;}
+.eta-icon{font-size:2rem;}
+.eta-txt{font-weight:700;color:var(--b7);font-size:.95rem;}
+.eta-sub{font-size:.8rem;color:var(--muted);margin-top:.2rem;}
+
+.order-items-wrap{margin-top:1.2rem;border-top:2px dashed var(--b3);padding-top:1.2rem;}
+.oi-title{font-size:.78rem;font-weight:800;color:var(--b6);letter-spacing:.5px;text-transform:uppercase;margin-bottom:.8rem;}
+.oi-row{display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--b2);font-size:.9rem;font-weight:600;color:var(--b7);}
+.oi-row:last-child{border-bottom:none;}
+.oi-total{display:flex;justify-content:space-between;padding:.7rem 0 0;font-weight:800;color:var(--b8);font-size:1rem;}
+
+.refresh-btn{background:none;border:2px solid var(--b4);border-radius:10px;padding:.5rem 1.2rem;font-family:'Plus Jakarta Sans',sans-serif;font-size:.85rem;font-weight:700;color:var(--b6);cursor:pointer;display:flex;align-items:center;gap:.4rem;transition:all .2s;}
+.refresh-btn:hover{background:var(--b2);}
+.spin{animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.recent-orders{margin-top:2rem;}
+.ro-title{font-size:.78rem;font-weight:800;color:var(--b6);letter-spacing:.5px;text-transform:uppercase;margin-bottom:.8rem;}
+.ro-item{background:#fff;border:2px solid var(--b3);border-radius:14px;padding:1rem 1.2rem;margin-bottom:.6rem;display:flex;align-items:center;gap:1rem;cursor:pointer;transition:all .2s;}
+.ro-item:hover{border-color:var(--b5);background:var(--b1);}
+.ro-ref{font-weight:700;color:var(--b7);font-size:.92rem;}
+.ro-date{font-size:.78rem;color:var(--muted);font-weight:500;}
+.ro-total{font-weight:800;color:var(--b7);margin-left:auto;}
+</style>
+</head><body>
+<div id="nav"></div>
+<div style="padding-top:65px">
+
+<div class="track-hero">
+  <span class="sec-lbl" style="color:#c4a07a">Live Order Updates</span>
+  <h2 class="sec-title" style="color:#fdf6ee;margin:.4rem 0">Track Your Order 🛒</h2>
+  <p style="color:#ddc4a0;font-size:1rem;font-weight:600">Enter your order ID to see real-time status</p>
+</div>
+
+<div class="track-wrap">
+  <div class="track-search">
+    <h3>🔍 Find Your Order</h3>
+    <p>Your order ID was shown on the confirmation screen (e.g. ORD-AB12CD)</p>
+    <div class="ts-row">
+      <input id="refInput" type="text" placeholder="Enter Order ID (e.g. ORD-AB12CD)" autocomplete="off">
+      <button onclick="trackOrder()">Track →</button>
+    </div>
+  </div>
+
+  <div id="trackResult"></div>
+
+  <div id="recentSection" style="display:none" class="recent-orders">
+    <div class="ro-title">📋 Your Recent Orders</div>
+    <div id="recentList"></div>
+  </div>
+</div>
+</div>
+
+<div id="footer"></div>
+<div id="toast" class="toast"></div>
+<script src="shared.js"></script>
+<script>
+document.getElementById('nav').innerHTML = buildNav('ordertrack.html');
+document.getElementById('footer').innerHTML = buildFooter();
+
+let refreshTimer = null;
+
+const steps = [
+  { key: 'confirmed',  label: 'Confirmed', icon: '✅' },
+  { key: 'preparing',  label: 'Preparing', icon: '🍳' },
+  { key: 'ready',      label: 'Ready!',    icon: '🔔' },
+  { key: 'completed',  label: 'Served',    icon: '🎉' },
+];
+
+const etaMap = {
+  confirmed: { text: 'Order received! Preparing shortly...', sub: 'Estimated wait: 10–15 minutes', icon: '⏳' },
+  preparing: { text: 'Your order is being prepared!', sub: 'Almost ready — around 5–10 minutes', icon: '🍳' },
+  ready:     { text: 'Your order is ready! 🔔', sub: 'Please collect at the counter', icon: '🔔' },
+  completed: { text: 'Order served. Enjoy! 🐾', sub: 'Thank you for visiting Paw & Brew Point', icon: '🎉' },
+  cancelled: { text: 'This order was cancelled.', sub: 'Please contact us for help.', icon: '❌' },
+};
+
+async function trackOrder(ref) {
+  const input = ref || document.getElementById('refInput').value.trim().toUpperCase();
+  if (!input) { showToast('Please enter an order ID'); return; }
+
+  document.getElementById('refInput').value = input;
+  document.getElementById('trackResult').innerHTML = `<div style="text-align:center;padding:3rem;color:var(--muted);font-weight:600">🔍 Looking up ${input}...</div>`;
+  document.getElementById('trackResult').style.display = 'block';
+
+  try {
+    // Use getApiBase() — same as every other page (defined in shared.js)
+    const apiUrl = getApiBase() + 'track.php';
+    const resp = await fetch(apiUrl + '?action=order_status&ref=' + encodeURIComponent(input));
+    if (!resp.ok) throw new Error('Server returned HTTP ' + resp.status + ' — check XAMPP is running and track.php is in the api/ folder');
+    const res = await resp.json();
+
+    if (!res || !res.success) {
+      document.getElementById('trackResult').innerHTML = `<div class="track-card" style="text-align:center;padding:2.5rem">
+        <div style="font-size:3rem;margin-bottom:.8rem">😕</div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--b8);margin-bottom:.5rem">Order Not Found</div>
+        <p style="color:var(--muted);font-size:.9rem">We couldn't find order <strong>${input}</strong>. Please check the ID and try again.</p>
+        <p style="color:#c0392b;font-size:.8rem;margin-top:.5rem">${res?.message||''}</p>
+        <p style="color:#888;font-size:.75rem;margin-top:.3rem">URL tried: ${apiUrl}</p>
+      </div>`;
+      return;
+    }
+    renderTrackCard(res.order);
+    setTimeout(()=>document.getElementById('trackResult').scrollIntoView({behavior:'smooth',block:'start'}),100);
+
+    if (refreshTimer) clearInterval(refreshTimer);
+    if (['confirmed','preparing'].includes(res.order.status)) {
+      refreshTimer = setInterval(() => trackOrder(input), 30000);
+    }
+  } catch(e) {
+    document.getElementById('trackResult').innerHTML = `<div class="track-card" style="text-align:center;padding:2.5rem">
+      <div style="font-size:3rem;margin-bottom:.8rem">⚠️</div>
+      <div style="font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--b8);margin-bottom:.5rem">Connection Error</div>
+      <p style="color:var(--muted);font-size:.9rem">Could not reach the server. Make sure XAMPP Apache is running and <code>api/track.php</code> exists.</p>
+      <p style="color:#c0392b;font-size:.78rem;margin-top:.4rem">${e.message}</p>
+    </div>`;
+  }
+}
+
+function renderTrackCard(order) {
+  const cancelled = order.status === 'cancelled';
+  const step = order.statusStep;
+  const eta = etaMap[order.status] || etaMap.confirmed;
+  const pill = `<span class="status-pill pill-${order.status}">${order.status}</span>`;
+  const dateStr = order.created_at ? new Date(order.created_at).toLocaleString('en-IN', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
+  const fillPct = cancelled ? 0 : Math.min(100, ((step-1) / (steps.length-1)) * 100);
+
+  // Build steps HTML
+  let stepsHtml = '';
+  steps.forEach((s, i) => {
+    const sNum = i + 1;
+    const cls = cancelled ? '' : (step > sNum ? 'done' : step === sNum ? 'active' : '');
+    stepsHtml += `<div class="step ${cls}"><div class="step-dot">${s.icon}</div><div class="step-lbl">${s.label}</div></div>`;
+  });
+
+  // Items
+  let itemsHtml = '';
+  let total = parseFloat(order.total || 0);
+  if (order.items && order.items.length) {
+    itemsHtml = `<div class="order-items-wrap">
+      <div class="oi-title">Order Items</div>
+      ${order.items.map(i => `<div class="oi-row"><span>${i.name}${i.qty>1?' ×'+i.qty:''}</span><span>₹${parseFloat(i.price||0)*parseInt(i.qty||1)}</span></div>`).join('')}
+      <div class="oi-total"><span>Total</span><span>₹${total.toFixed(0)}</span></div>
+    </div>`;
+  }
+
+  const cancelledBanner = cancelled ? `<div class="cancelled-banner"><span style="font-size:2rem">❌</span><div><div style="font-weight:700;color:#c62828">Order Cancelled</div><div style="font-size:.85rem;color:#888">Please contact us if you need assistance.</div></div></div>` : '';
+
+  document.getElementById('trackResult').innerHTML = `<div class="track-card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.5rem;margin-bottom:.3rem">
+      <div class="track-ref">${order.ref}</div>
+      ${pill}
+    </div>
+    <div class="track-meta">${order.order_type === 'takeaway' ? '🥡 Takeaway' : '🏠 Dine In'} · ${dateStr}</div>
+    ${cancelledBanner}
+    ${!cancelled ? `
+    <div class="steps" style="position:relative">
+      ${stepsHtml}
+      <div class="steps-fill" style="width:${fillPct}%"></div>
+    </div>
+    <div class="eta-box">
+      <div class="eta-icon">${eta.icon}</div>
+      <div><div class="eta-txt">${eta.text}</div><div class="eta-sub">${eta.sub}</div></div>
+    </div>` : ''}
+    ${itemsHtml}
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1.2rem">
+      <button class="refresh-btn" onclick="refreshTrack('${order.ref}')">
+        <span id="refreshIcon">↻</span> Refresh Status
+      </button>
+      <a href="menu.html" style="font-size:.85rem;color:var(--b5);font-weight:700;text-decoration:none">☕ Order More</a>
+    </div>
+  </div>`;
+}
+
+async function refreshTrack(ref) {
+  const icon = document.getElementById('refreshIcon');
+  if (icon) icon.classList.add('spin');
+  await trackOrder(ref);
+  if (icon) icon.classList.remove('spin');
+}
+
+// Load recent orders if logged in
+async function loadRecentOrders() {
+  const u = getUser();
+  if (!u) return;
+  try {
+    const res = await pbFetch('orders.php', { action: 'history' });
+    if (res.success && res.orders && res.orders.length) {
+      const section = document.getElementById('recentSection');
+      const list = document.getElementById('recentList');
+      section.style.display = 'block';
+      list.innerHTML = res.orders.slice(0, 5).map(o => {
+        const ref = o.order_ref || ('ORD-'+o.id);
+        const date = o.created_at ? new Date(o.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) : '';
+        const total = parseFloat(o.total||o.subtotal||0).toFixed(0);
+        const statusColors = {confirmed:'#e3f2fd',preparing:'#fff8e1',ready:'#e8f5e9',completed:'#e8f5e9',cancelled:'#ffebee'};
+        const bg = statusColors[o.status] || '#e3f2fd';
+        return `<div class="ro-item" onclick="trackOrder('${ref}')">
+          <div>
+            <div class="ro-ref">${ref}</div>
+            <div class="ro-date">${date}</div>
+          </div>
+          <span style="background:${bg};border-radius:8px;padding:.2rem .65rem;font-size:.75rem;font-weight:700">${o.status||'confirmed'}</span>
+          <div class="ro-total">₹${total}</div>
+        </div>`;
+      }).join('');
+    }
+  } catch(e) {}
+}
+
+// Check if redirected from orderconfirm
+const urlRef = new URLSearchParams(window.location.search).get('ref');
+if (urlRef) {
+  document.getElementById('refInput').value = urlRef;
+  trackOrder(urlRef);
+} else {
+  const u = getUser();
+  if (u) {
+    (async () => {
+      try {
+        const res = await pbFetch('orders.php', { action: 'history' });
+        if (res.success && res.orders && res.orders.length) {
+          const latest = res.orders[0];
+          const ref = latest.order_ref || ('ORD-'+latest.id);
+          document.getElementById('refInput').value = ref;
+          trackOrder(ref);
+        } else {
+          document.getElementById('trackResult').innerHTML = `<div class="track-card" style="text-align:center;padding:2.5rem">
+            <div style="font-size:3rem;margin-bottom:.8rem">☕</div>
+            <div style="font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--b8);margin-bottom:.5rem">No Orders Yet</div>
+            <p style="color:var(--muted);font-size:.9rem">You haven't placed any orders yet.</p>
+            <a href="menu.html" style="display:inline-block;margin-top:1rem;background:linear-gradient(135deg,#4e2e10,#2e1600);color:#fff;padding:.75rem 2rem;border-radius:12px;font-weight:800;text-decoration:none">Browse Menu →</a>
+          </div>`;
+        }
+      } catch(e) {}
+    })();
+  } else {
+    document.getElementById('trackResult').innerHTML = `<div class="track-card" style="text-align:center;padding:2.5rem">
+      <div style="font-size:3rem;margin-bottom:.8rem">🔐</div>
+      <div style="font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--b8);margin-bottom:.5rem">Sign In to Auto-Load</div>
+      <p style="color:var(--muted);font-size:.9rem;margin-bottom:1.2rem">Sign in to see your latest order, or enter your Order ID above.</p>
+      <div style="display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap">
+        <a href="login.html" style="background:linear-gradient(135deg,#4e2e10,#2e1600);color:#fff;padding:.7rem 1.8rem;border-radius:12px;font-weight:800;text-decoration:none">Sign In</a>
+        <a href="menu.html" style="background:var(--b2);color:var(--b7);padding:.7rem 1.8rem;border-radius:12px;font-weight:800;text-decoration:none">Browse Menu</a>
+      </div>
+    </div>`;
+  }
+}
+
+// Input enter key
+document.getElementById('refInput').addEventListener('keydown', e => { if(e.key==='Enter') trackOrder(); });
+
+loadRecentOrders();
+</script>
+</body></html>

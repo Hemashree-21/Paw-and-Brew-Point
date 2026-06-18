@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Join Us — Paw and Brew Point</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="nav"></div>
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="modal-logo">🐾</div>
+    <h2 class="modal-title">Join the Pack</h2>
+    <p class="modal-sub">Create your free Paw &amp; Brew account and start earning Brew Points!</p>
+    <div class="gmail-note">📧 Gmail accounts only (@gmail.com) · Completely free!</div>
+    <div class="ai-row" style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem">
+      <div class="ai"><label>First Name</label><input id="rgFN" type="text" placeholder="Priya"></div>
+      <div class="ai"><label>Last Name</label><input id="rgLN" type="text" placeholder="Sharma"></div>
+    </div>
+    <div class="ai"><label>Gmail Address</label><input id="rgEM" type="email" placeholder="you@gmail.com"></div>
+    <div class="ai"><label>Phone Number</label><input id="rgPH" type="tel" placeholder="9876543210" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)"></div>
+    <div class="ai"><label>Password</label><input id="rgPW" type="password" placeholder="Create a password"></div>
+    <div class="ai"><label>Confirm Password</label><input id="rgCP" type="password" placeholder="Repeat password"></div>
+    <div class="ai"><label>Dog's Name (optional)</label><input id="rgDN" type="text" placeholder="Bruno, Charlie..."></div>
+    <div class="ai"><label>Dog's Breed (optional)</label><input id="rgDB" type="text" placeholder="Golden Retriever, Indie..."></div>
+    <button class="auth-btn" onclick="doRegister()">Create Account — It's Free! 🐾</button>
+    <div style="background:var(--b2);border-radius:10px;padding:.65rem 1rem;font-size:.82rem;color:var(--b6);font-weight:600;text-align:center;margin-top:.8rem;border:1.5px solid var(--b3)">
+      🌟 Earn 1 Brew Point per ₹1 · Coupons every 5 orders · Free adoption perks
+    </div>
+    <div class="auth-switch">Already have an account? <a href="login.html">Sign In</a></div>
+    <div style="margin-top:1rem;text-align:center">
+      <a href="index.html" style="font-size:.84rem;color:var(--b5);text-decoration:none;font-weight:600">← Back to Home</a>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<script src="shared.js"></script>
+<script>
+document.getElementById('nav').innerHTML=buildNav('joinus.html');
+if(getUser())window.location.href='yourprofile.html';
+function setE(el,msg){el.classList.add('err');let s=el.parentNode.querySelector('.field-err');if(!s){s=document.createElement('span');s.className='field-err';el.parentNode.appendChild(s);}s.textContent=msg;}
+function clrE(el){el.classList.remove('err');const s=el.parentNode.querySelector('.field-err');if(s)s.remove();}
+async function doRegister(){
+  const fn=document.getElementById('rgFN'),ln=document.getElementById('rgLN'),
+        em=document.getElementById('rgEM'),ph=document.getElementById('rgPH'),
+        pw=document.getElementById('rgPW'),cp=document.getElementById('rgCP');
+  [fn,ln,em,ph,pw,cp].forEach(clrE);let ok=true;
+  if(!fn.value.trim()){setE(fn,'First name required');ok=false;}
+  if(!ln.value.trim()){setE(ln,'Last name required');ok=false;}
+  if(!em.value.includes('@gmail.com')){setE(em,'Must be a valid Gmail (@gmail.com)');ok=false;}
+  if(!/^\d{10}$/.test(ph.value.trim())){setE(ph,'Valid 10-digit number required');ok=false;}
+  if(pw.value.length<6){setE(pw,'Minimum 6 characters');ok=false;}
+  if(pw.value!==cp.value){setE(cp,'Passwords do not match');ok=false;}
+  if(!ok)return;
+  const dn=document.getElementById('rgDN').value.trim();
+  const db=document.getElementById('rgDB').value.trim();
+  try{
+    const btn=document.querySelector('.auth-btn');
+    btn.disabled=true;btn.textContent='Creating account...';
+    const data=await pbFetch('auth.php',{
+      action:'register',
+      first_name:fn.value.trim(),
+      last_name:ln.value.trim(),
+      email:em.value.trim(),
+      phone:ph.value.trim(),
+      password:pw.value,
+      dog_name:dn||'',
+      dog_breed:db||''
+    });
+    btn.disabled=false;btn.textContent='Create Account — It\'s Free! 🐾';
+    if(!data.success){
+      if(data.message&&data.message.toLowerCase().includes('email')){setE(em,data.message);}
+      else showToast('❌ '+data.message);
+      return;
+    }
+    saveUser({
+      userName:fn.value.trim()+' '+ln.value.trim(),
+      email:em.value.trim(),phone:ph.value.trim(),
+      dogName:dn||'Your Pup',dogBreed:db||'Wonderful Dog',
+      totalPts:0,totalOrders:0,
+      token:data.token,
+      userId:data.user_id,
+      loggedIn:true,
+      joinedDate:new Date().toLocaleDateString('en-IN',{month:'short',year:'numeric'})
+    });
+    showToast('🎉 Welcome to Paw and Brew, '+fn.value.trim()+'!');
+    setTimeout(()=>window.location.href='yourprofile.html',900);
+  } catch(err){
+    showToast('❌ Server error. Please try again.');
+    console.error(err);
+    const btn=document.querySelector('.auth-btn');
+    btn.disabled=false;btn.textContent='Create Account — It\'s Free! 🐾';
+  }
+}
+</script>
+</body></html>

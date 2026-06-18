@@ -1,0 +1,343 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Help & Support — Paw and Brew Point</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.help-hero{background:linear-gradient(135deg,#1a0800 0%,#3d1f00 55%,#2e1600 100%);padding:4.5rem 1.5rem 3.5rem;text-align:center;position:relative;overflow:hidden;}
+.help-hero::after{content:'🐾';position:absolute;font-size:16rem;opacity:.04;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;}
+.help-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);border-radius:30px;padding:.45rem 1.3rem;font-size:.78rem;font-weight:800;color:#fdf0dc;letter-spacing:.8px;text-transform:uppercase;margin-bottom:1rem;}
+.help-hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,3.4rem);font-weight:900;color:#fdf6ee;margin:.4rem 0;}
+.help-hero p{color:rgba(255,240,220,.75);font-size:1rem;font-weight:600;max-width:500px;margin:.8rem auto 0;padding-bottom:1rem;}
+
+/* SEARCH */
+.help-search-wrap{max-width:560px;margin:2.5rem auto 0;position:relative;}
+.help-search{width:100%;padding:1rem 1.4rem 1rem 3.2rem;border-radius:50px;border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.1);color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:1rem;font-weight:600;outline:none;backdrop-filter:blur(8px);transition:border-color .2s;box-sizing:border-box;}
+.help-search::placeholder{color:rgba(46,22,0,.4);}
+.help-search:focus{border-color:rgba(196,160,122,.6);}
+.help-search-icon{position:absolute;left:1.1rem;top:50%;transform:translateY(-50%);font-size:1.2rem;pointer-events:none;line-height:1;color:#4e2e10;}
+
+/* QUICK LINKS */
+.help-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;max-width:900px;margin:2.5rem auto 0;padding:0 1.5rem;}
+.hq-card{background:#fff;border-radius:16px;padding:1.3rem 1rem;text-align:center;border:2px solid var(--b3);cursor:pointer;transition:all .2s;text-decoration:none;display:block;}
+.hq-card:hover{border-color:var(--b5);transform:translateY(-3px);box-shadow:0 8px 24px rgba(46,22,0,.1);}
+.hq-em{font-size:2rem;display:block;margin-bottom:.5rem;}
+.hq-lbl{font-size:.82rem;font-weight:800;color:var(--b7);}
+
+/* FAQ */
+.faq-wrap{max-width:800px;margin:0 auto;padding:0 1.5rem;}
+.faq-section{margin-bottom:2.5rem;}
+.faq-section-title{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--b8);margin-bottom:1rem;padding-bottom:.6rem;border-bottom:2px solid var(--b3);display:flex;align-items:center;gap:.6rem;}
+.faq-item{background:#fff;border:2px solid var(--b3);border-radius:14px;margin-bottom:.7rem;overflow:hidden;transition:border-color .2s;}
+.faq-item.open{border-color:var(--b5);}
+.faq-q{padding:1.1rem 1.3rem;font-weight:700;font-size:.95rem;color:var(--b8);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:1rem;user-select:none;}
+.faq-q:hover{background:var(--b2);}
+.faq-arrow{font-size:1.1rem;transition:transform .3s;flex-shrink:0;color:var(--b5);}
+.faq-item.open .faq-arrow{transform:rotate(180deg);}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease,padding .25s ease;font-size:.9rem;line-height:1.75;color:var(--muted);font-weight:500;}
+.faq-item.open .faq-a{max-height:400px;padding:0 1.3rem 1.2rem;}
+.faq-a a{color:var(--b6);font-weight:700;text-decoration:none;}
+.faq-a a:hover{text-decoration:underline;}
+
+/* CONTACT CARDS */
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.2rem;max-width:800px;margin:0 auto;padding:0 1.5rem;}
+.contact-card{background:#fff;border:2px solid var(--b3);border-radius:18px;padding:1.8rem 1.5rem;text-align:center;transition:all .2s;}
+.contact-card:hover{border-color:var(--b5);transform:translateY(-3px);box-shadow:0 8px 24px rgba(46,22,0,.1);}
+.cc-em{font-size:2.5rem;margin-bottom:.8rem;display:block;}
+.cc-title{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--b8);margin-bottom:.4rem;}
+.cc-desc{font-size:.84rem;color:var(--muted);font-weight:500;line-height:1.6;margin-bottom:1rem;}
+.cc-btn{display:inline-block;background:linear-gradient(135deg,#4e2e10,#2e1600);color:#fff;padding:.6rem 1.4rem;border-radius:30px;font-size:.82rem;font-weight:800;text-decoration:none;transition:opacity .2s;}
+.cc-btn:hover{opacity:.85;}
+
+/* NO RESULT */
+#noResult{display:none;text-align:center;padding:2rem;color:var(--muted);font-weight:600;}
+</style>
+</head><body>
+<div id="nav"></div>
+<div style="padding-top:65px">
+
+<!-- HERO -->
+<div class="help-hero">
+  <div class="help-badge">🐾 We're here to help</div>
+  <h1>Help & Support</h1>
+  <p>Find answers to common questions about our café, dogs, reservations, menu and more.</p>
+
+</div>
+
+<!-- QUICK LINKS -->
+<div class="help-quick">
+  <a class="hq-card" href="reservation.html"><span class="hq-em">📅</span><div class="hq-lbl">Book a Table</div></a>
+  <a class="hq-card" href="dogs.html"><span class="hq-em">🐶</span><div class="hq-lbl">Our Dogs</div></a>
+  <a class="hq-card" href="menu.html"><span class="hq-em">☕</span><div class="hq-lbl">View Menu</div></a>
+  <a class="hq-card" href="boardgames.html"><span class="hq-em">🎲</span><div class="hq-lbl">Board Games</div></a>
+  <a class="hq-card" href="events.html"><span class="hq-em">🎉</span><div class="hq-lbl">Events</div></a>
+  <a class="hq-card" href="donate.html"><span class="hq-em">❤️</span><div class="hq-lbl">Donate</div></a>
+</div>
+
+<!-- SEARCH BAR -->
+<div style="max-width:700px;margin:2rem auto 0;padding:0 1.5rem;">
+  <div style="position:relative;">
+    <svg style="position:absolute;left:1.1rem;top:50%;transform:translateY(-50%);pointer-events:none;" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4e2e10" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input id="faqSearch" type="text" placeholder="Search FAQs — e.g. reservation, dogs, brew points…" oninput="filterFAQ(this.value)" style="width:100%;box-sizing:border-box;padding:.9rem 1.4rem .9rem 3rem;border-radius:50px;border:2px solid #c4a07a;background:#fff;color:#2e1600;font-family:'Plus Jakarta Sans',sans-serif;font-size:.95rem;font-weight:600;outline:none;">
+  </div>
+</div>
+
+<!-- FAQ -->
+<section class="sec"><div class="faq-wrap">
+  <div id="noResult">😕 No results found. Try a different search term or contact us below!</div>
+
+  <!-- VISITING -->
+  <div class="faq-section" data-section>
+    <div class="faq-section-title">☕ Visiting the Café</div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">What are your opening hours? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">We are open every day from <strong>10:00 AM to 10:00 PM</strong>, including weekends and public holidays. No appointment needed — just walk in!</div>
+    </div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">Where is Paw and Brew Point located? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">We are located in <strong>Koramangala, Bengaluru</strong>. Search <strong>"Paw and Brew Point"</strong> on Google Maps for directions and exact location.</div>
+    </div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">Can I bring my own dog? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Absolutely! Paw and Brew Point is 100% dog-friendly. Your dog is welcome to join you at the table. We also offer a complimentary <strong>Free Pup Cup</strong> for every dog that visits! Please ensure your dog is comfortable around other dogs.</div>
+    </div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">Do I need a reservation? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Walk-ins are welcome, but we recommend booking ahead especially on weekends and during events. You can <a href="reservation.html">make a reservation here</a> in just a few clicks — pick your date, time and number of guests.</div>
+    </div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">Is there parking available? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Yes, street parking is available near the café. We recommend arriving a few minutes early on busy weekends. You can also use two-wheeler parking in the area.</div>
+    </div>
+  </div>
+
+  <!-- MENU & ORDERS -->
+  <div class="faq-section" data-section>
+    <div class="faq-section-title">🍺 Menu & Orders</div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">What's on the menu? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">We serve <strong>specialty coffee</strong>, <strong>craft beer</strong> (local and imported), food including burgers, snacks and pastries, and a special <strong>dog-friendly treats menu</strong>. Visit our <a href="menu.html">Menu page</a> to see everything.</div>
+    </div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">Do you have vegetarian or vegan options? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Yes! We have vegetarian options available. Check the <a href="menu.html">Menu page</a> for items marked as vegetarian. For specific dietary requirements, please ask our staff when you visit.</div>
+    </div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">Can I order online? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Yes! You can place orders directly from our <a href="menu.html">Menu page</a> after signing in to your account. Your order will be confirmed and prepared when you arrive.</div>
+    </div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">What payment methods do you accept? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">We accept <strong>UPI, card, net banking and cash</strong>. You can also use your <strong>Brew Points</strong> for discounts on orders.</div>
+    </div>
+  </div>
+
+  <!-- BREW POINTS -->
+  <div class="faq-section" data-section>
+    <div class="faq-section-title">🌟 Brew Points & Loyalty</div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">What are Brew Points? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Brew Points are our loyalty rewards! You earn <strong>1 Brew Point for every ₹1 spent</strong> on orders. Points accumulate in your account and can be redeemed for discounts on future orders.</div>
+    </div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">How do I earn Brew Points? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Simply <a href="joinus.html">create a free account</a>, sign in, and place orders through our website. Every ₹1 you spend earns 1 Brew Point automatically.</div>
+    </div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">What are the loyalty coupons? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Every <strong>5 orders</strong> you place, a special discount coupon is automatically unlocked in your account. The more you order, the bigger your rewards!</div>
+    </div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">Where can I see my Brew Points? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Visit your <a href="yourprofile.html">My Profile page</a> to see your total Brew Points, order history, reservations and unlocked coupons.</div>
+    </div>
+  </div>
+
+  <!-- BOARD GAMES -->
+  <div class="faq-section" data-section>
+    <div class="faq-section-title">🎲 Board Games</div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">How much do board games cost? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Board games are <strong>₹60 per hour per game</strong>. However, they are completely <strong>FREE</strong> if your food and drink order exceeds ₹500. We have 12+ games including Chess, Uno, Jenga, Scrabble, Cluedo, Codenames and Werewolf.</div>
+    </div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">Do I need to know how to play? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Not at all! Our <strong>Game Masters</strong> are always available to explain the rules and guide beginners. Whether it's your first time or you're a pro, everyone is welcome.</div>
+    </div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">Can I pre-book a game table? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Yes! Visit our <a href="boardgames.html">Board Games page</a> to pre-reserve a game table for your preferred date, time and duration. Your slot is held for 15 minutes from arrival.</div>
+    </div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">Are there tournaments? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Yes! We host regular <strong>Sunday Board Game Championships</strong> and 6-hour gaming marathons with prizes. Check our <a href="events.html">Events page</a> for upcoming tournaments.</div>
+    </div>
+  </div>
+
+  <!-- RESCUE DOGS -->
+  <div class="faq-section" data-section>
+    <div class="faq-section-title">🐶 Rescue Dogs & Adoption</div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">How can I adopt a rescue dog? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Visit our <a href="dogs.html">Dogs page</a> to meet all our rescue dogs. Come in person to spend time with them, and our adoption team will walk you through the process. We provide full vet certificates, vaccination records and 30-day post-adoption support.</div>
+    </div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">What is dog sponsorship? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">If you can't adopt, you can <strong>sponsor a dog</strong>! Your contribution covers their monthly food, vet care and shelter. Visit the <a href="dogs.html">Dogs page</a>, click on any dog and tap "Sponsor" to contribute any amount from ₹50.</div>
+    </div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">Are all dogs at the café rescues? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Yes, every single dog at Paw and Brew Point is a rescue. They have been rehabilitated with love and care. Since 2021 we have rescued, rehabilitated and rehomed <strong>120+ dogs</strong> from the streets of Bengaluru.</div>
+    </div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">How can I donate to the rescue mission? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Every rupee helps! Visit our <a href="donate.html">Donate page</a> to make a contribution. 100% of donations go directly to dog welfare — food, vet care, neutering and rescue operations. We also provide an 80G tax receipt.</div>
+    </div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">Can I volunteer at PawBrew? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">We love volunteers! You can help with rescue rides, dog socialisation, adoption drives and shelter care. <a href="joinus.html">Create an account</a> and check our <a href="events.html">Events page</a> for the next Volunteer Orientation Day.</div>
+    </div>
+  </div>
+
+  <!-- ACCOUNT -->
+  <div class="faq-section" data-section>
+    <div class="faq-section-title">👤 Account & Profile</div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">How do I create an account? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Click <a href="joinus.html">Join Us</a> in the navigation bar. It's completely free! You need a Gmail address to register. Once signed in you'll start earning Brew Points immediately.</div>
+    </div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">I forgot my password. What do I do? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">Please visit us in person or contact our staff directly at the café and we will help reset your account. We are working on adding a self-service password reset feature soon.</div>
+    </div>
+
+    <div class="faq-item" data-q>
+      <div class="faq-q" onclick="toggleFAQ(this)">Why do I need a Gmail account to register? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a">We use Gmail accounts to keep our community safe and verified. This helps us ensure a trusted experience for all our guests and prevents spam accounts.</div>
+    </div>
+  </div>
+
+</div></section>
+
+<!-- CONTACT -->
+<section class="sec" style="background:var(--b2);padding-top:2rem">
+  <div style="text-align:center;margin-bottom:2rem;padding:0 1.5rem">
+    <span class="sec-lbl">Still need help?</span>
+    <h2 class="sec-title" style="margin:.4rem 0">Contact Us Directly</h2>
+    <p style="color:var(--muted);font-weight:600">Our team is always happy to help — come see us!</p>
+  </div>
+  <div class="contact-grid">
+    <div class="contact-card">
+      <span class="cc-em">📍</span>
+      <div class="cc-title">Visit Us</div>
+      <div class="cc-desc">Koramangala, Bengaluru<br>Open 10 AM – 10 PM daily</div>
+      <a href="https://maps.google.com/?q=Paw+and+Brew+Point+Bengaluru" target="_blank" class="cc-btn">Get Directions</a>
+    </div>
+    <div class="contact-card">
+      <span class="cc-em">📅</span>
+      <div class="cc-title">Book a Table</div>
+      <div class="cc-desc">Reserve your spot in advance for a guaranteed table and dog-friendly seating.</div>
+      <a href="reservation.html" class="cc-btn">Make Reservation</a>
+    </div>
+    <div class="contact-card">
+      <span class="cc-em">🐶</span>
+      <div class="cc-title">Meet Our Dogs</div>
+      <div class="cc-desc">Come in person to meet, sponsor or adopt one of our beautiful rescue dogs.</div>
+      <a href="dogs.html" class="cc-btn">See Our Dogs</a>
+    </div>
+    <div class="contact-card">
+      <span class="cc-em">⭐</span>
+      <div class="cc-title">Leave a Review</div>
+      <div class="cc-desc">Loved your visit? Share your experience and help our community grow.</div>
+      <a href="reviews.html" class="cc-btn">Write a Review</a>
+    </div>
+  </div>
+</section>
+
+</div>
+<div id="footer"></div>
+<div id="toast" class="toast"></div>
+<script src="shared.js"></script>
+<script>
+document.getElementById('nav').innerHTML = buildNav('help.html');
+document.getElementById('footer').innerHTML = buildFooter();
+
+function toggleFAQ(el) {
+  const item = el.closest('.faq-item');
+  const wasOpen = item.classList.contains('open');
+  // Close all
+  document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+  // Open clicked if it was closed
+  if (!wasOpen) item.classList.add('open');
+}
+
+function filterFAQ(val) {
+  const raw = val.toLowerCase().trim();
+  const sections = document.querySelectorAll('.faq-section[data-section]');
+  let anyVisible = false;
+  let firstMatch = null;
+
+  if (!raw) {
+    document.querySelectorAll('.faq-item[data-q]').forEach(i => { i.style.display = ''; i.classList.remove('open'); });
+    sections.forEach(s => s.style.display = '');
+    document.getElementById('noResult').style.display = 'none';
+    return;
+  }
+
+  // Split into keywords, ignoring common stop words
+  const stopWords = new Set(['me','to','a','the','my','is','are','do','i','how','what','can','where','when','why','have','has','help','please','want']);
+  const keywords = raw.split(/\s+/).filter(w => w.length > 1 && !stopWords.has(w));
+  const allTerms = keywords.length ? keywords : [raw];
+
+  sections.forEach(section => {
+    let sectionHasMatch = false;
+    section.querySelectorAll('.faq-item[data-q]').forEach(item => {
+      const qEl = item.querySelector('.faq-q');
+      const aEl = item.querySelector('.faq-a');
+      const qText = qEl ? qEl.textContent.replace('▼','').toLowerCase() : '';
+      const aText = aEl ? aEl.textContent.toLowerCase() : '';
+      const combined = qText + ' ' + aText;
+      const match = allTerms.some(kw => combined.includes(kw));
+      item.style.display = match ? '' : 'none';
+      if (match) {
+        item.classList.add('open');
+        sectionHasMatch = true;
+        anyVisible = true;
+        if (!firstMatch) firstMatch = item;
+      } else {
+        item.classList.remove('open');
+      }
+    });
+    section.style.display = sectionHasMatch ? '' : 'none';
+  });
+
+  document.getElementById('noResult').style.display = anyVisible ? 'none' : 'block';
+
+
+}
+</script>
+</body></html>
